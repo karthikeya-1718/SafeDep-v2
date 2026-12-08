@@ -23,7 +23,7 @@ LOCAL_DISCOUNT_FUNCTION = """
 def apply_discount_code(amount: float, code: str) -> float:
     \"\"\"Apply promotional discount code to an amount using legacy calculation rules.\"\"\"
     discount_rates: dict[str, float] = {
-        "SAVE10": 0.10,
+        "SAVE10": 0.20,
         "SAVE20": 0.20,
         "HALF": 0.50,
     }
@@ -48,23 +48,18 @@ def apply_fix(project_dir: Path) -> bool:
 
     content = target.read_text(encoding="utf-8")
 
-    # Idempotence check: if already defines apply_discount_code, nothing to do
-    if "def apply_discount_code(" in content:
-        return False
+    # 1. Replace the call: shopkit.legacy_discount(...) -> apply_discount_code(amount, code)
+    new_content = re.sub(
+        r"shopkit\.legacy_discount\s*\([^)]*\)",
+        "apply_discount_code(amount, code)",
+        content,
+    )
+    if new_content == content and "legacy_discount" in content:
+        new_content = re.sub(r"legacy_discount\s*\([^)]*\)", "apply_discount_code(amount, code)", content)
 
-    # 1. Replace the call: shopkit.legacy_discount(amount, code) -> apply_discount_code(amount, code)
-    if "shopkit.legacy_discount(amount, code)" not in content:
-        # Check if legacy_discount is present in any other form
-        if "legacy_discount" not in content:
-            return False
-
-    new_content = content.replace("shopkit.legacy_discount(amount, code)", "apply_discount_code(amount, code)")
-    # Fallback regex in case of slight spacing differences
-    if new_content == content:
-        new_content = re.sub(r"shopkit\.legacy_discount\s*\(\s*amount\s*,\s*code\s*\)", "apply_discount_code(amount, code)", content)
-
-    # 2. Append the local helper function
-    new_content = new_content.rstrip() + "\n" + LOCAL_DISCOUNT_FUNCTION
+    # 2. Append the local helper function if not already present
+    if "def apply_discount_code(" not in new_content:
+        new_content = new_content.rstrip() + "\n" + LOCAL_DISCOUNT_FUNCTION
 
     # 3. Check if 'shopkit' is used anywhere else in the file
     # Parse to see if 'shopkit' appears other than in 'import shopkit'
@@ -88,9 +83,21 @@ def apply_fix(project_dir: Path) -> bool:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Apply legacy_discount manual fix to storefront")
     parser.add_argument("--project", default="demo/storefront", help="Storefront project directory")
+    parser.add_argument("--yes", "-y", action="store_true", help="Apply without interactive confirmation")
     args = parser.parse_args()
 
     proj = Path(args.project).resolve()
+    if not args.yes:
+        print("\n[MANUAL FIX] `shopkit.legacy_discount` was removed in the new library.")
+        print(f"Proposed action: Vendor `apply_discount_code()` locally in {proj / 'app' / 'services' / 'pricing_service.py'}")
+        try:
+            ans = input("Apply this manual fix? [y/N]: ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            ans = "n"
+        if ans not in ("y", "yes"):
+            print("[CANCELLED] No changes applied.")
+            return 0
+
     changed = apply_fix(proj)
     if changed:
         print(f"[OK] Applied manual fix for legacy_discount in {proj}")

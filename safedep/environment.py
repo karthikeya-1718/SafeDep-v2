@@ -182,8 +182,22 @@ def install_library(python: Union[str, Path], project_dir: Union[str, Path]) -> 
     """
     proj_path = Path(project_dir).resolve()
 
-    # 1. First attempt: standard pip install with build isolation
-    cmd_standard = [str(python), "-m", "pip", "install", str(proj_path)]
+    # 1. First attempt: pip install -e with --no-build-isolation and --no-deps (optimal for local editable dev packages)
+    cmd_editable = [str(python), "-m", "pip", "install", "-e", str(proj_path), "--no-deps", "--no-build-isolation"]
+    res = subprocess.run(cmd_editable, capture_output=True, text=True, check=False)
+
+    if res.returncode == 0:
+        stdout_lines = res.stdout.strip().splitlines()
+        stderr_lines = res.stderr.strip().splitlines()
+        return InstallResult(
+            success=True,
+            stdout_tail="\n".join(stdout_lines[-10:]) if stdout_lines else "",
+            stderr_tail="\n".join(stderr_lines[-10:]) if stderr_lines else "",
+            method="editable",
+        )
+
+    # 2. Second attempt: standard pip install with build isolation
+    cmd_standard = [str(python), "-m", "pip", "install", str(proj_path), "--no-deps"]
     res = subprocess.run(cmd_standard, capture_output=True, text=True, check=False)
 
     if res.returncode == 0:

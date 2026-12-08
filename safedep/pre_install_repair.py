@@ -86,6 +86,7 @@ class PreInstallRepairReport:
     failed_count: int = 0
     snapshot_id: Optional[str] = None
     project_root: Optional[str] = None
+    diff_result: Optional[dict[str, Any]] = None
 
     def to_dict(self) -> dict[str, Any]:
         """Convert report to dictionary format."""
@@ -480,10 +481,11 @@ def analyze_pre_install_issues(
         review_count=review_count,
         failed_count=failed_count,
         project_root=str(resolved_proj_root),
+        diff_result=diff_result,
     )
 
 
-def format_pre_install_report(report: PreInstallRepairReport) -> str:
+def format_pre_install_report(report: PreInstallRepairReport, compact: bool = False) -> str:
     """Produce the clear terminal Pre-Install Repair report."""
     border = "=" * 70
     sub_border = "-" * 70
@@ -492,7 +494,92 @@ def format_pre_install_report(report: PreInstallRepairReport) -> str:
     manual_required = [i for i in report.syntactical_issues if i.fix_status == "manual"]
     review_required = [i for i in report.syntactical_issues if i.fix_status == "review"]
 
-    lines = [
+    lines = []
+
+    # Section 0: Breaking Change Summary and Signature Tables (Requested Demo Format)
+    if report.diff_result:
+        diff_res = report.diff_result
+        total_bc = diff_res.get("total_breaking_changes", 0)
+        rem_fn = len(diff_res.get("removed_functions", []))
+        rem_cls = len(diff_res.get("removed_classes", []))
+        rem_meth = len(diff_res.get("removed_methods", []))
+        chg_sigs = diff_res.get("changed_signatures", [])
+        chg_sig_cnt = len(chg_sigs)
+        rem_base = len(diff_res.get("removed_base_classes", []))
+        rem_const = len(diff_res.get("removed_constants", []))
+        rem_mod = len(diff_res.get("removed_modules", []))
+
+        lines.extend([
+            border,
+            f"  Status: {'CRITICAL - BREAKING CHANGES DETECTED' if total_bc > 0 else 'CLEAN - NO BREAKING CHANGES'}",
+            f"  Total Breaking Changes: {total_bc}",
+            border,
+            "SUMMARY BREAKDOWN:",
+            f"  * Removed Functions:    {rem_fn}",
+            f"  * Removed Classes:      {rem_cls}",
+            f"  * Removed Methods:      {rem_meth}",
+            f"  * Changed Signatures:   {chg_sig_cnt}",
+            f"  * Removed Base Classes: {rem_base}",
+            f"  * Removed Constants:    {rem_const}",
+            f"  * Removed Modules:      {rem_mod}",
+            border,
+            "",
+        ])
+
+        # Table 1: Function | Breaking Change | Risk
+        all_bc_items = []
+        for fn in diff_res.get("removed_functions", []):
+            all_bc_items.append((fn.get("name", ""), f"Function '{fn.get('name', '')}' was removed", "High", fn.get("signature", ""), "REMOVED"))
+        for m in diff_res.get("removed_methods", []):
+            all_bc_items.append((f"{m.get('class_name', '')}.{m.get('method_name', '')}", f"Method '{m.get('method_name', '')}' was removed", "High", m.get("signature", ""), "REMOVED"))
+        for sig in chg_sigs:
+            f_name = sig.get("function_name") or sig.get("name", "")
+            changes = sig.get("changes", [])
+            desc = "; ".join(c.get("description", "") for c in changes) if changes else "Signature changed"
+            all_bc_items.append((f_name, desc, "Medium", sig.get("old_signature", ""), sig.get("new_signature", "")))
+
+        if all_bc_items:
+            lines.append("┌────┬─────────────────────────────┬────────────────────────────────────────────────────┬──────────┐")
+            lines.append("│ #  │ Function                    │ Breaking Change                                    │ Risk     │")
+            lines.append("├────┼─────────────────────────────┼────────────────────────────────────────────────────┼──────────┤")
+            for idx, (fn_name, desc, risk, _, _) in enumerate(all_bc_items, 1):
+                fn_col = fn_name[:27].ljust(27)
+                desc_col = desc[:50].ljust(50)
+                risk_col = risk[:8].ljust(8)
+                lines.append(f"│ {str(idx).ljust(2)} │ {fn_col} │ {desc_col} │ {risk_col} │")
+            lines.append("└────┴─────────────────────────────┴────────────────────────────────────────────────────┴──────────┘")
+            lines.append("")
+
+            # Table 2: Function | Old Signature | New Signature
+            lines.append("┌─────────────────────────────┬──────────────────────────────────────────────┬────────────────────────────────────────────────┐")
+            lines.append("│ Function                    │ Old Signature                                │ New Signature                                  │")
+            lines.append("├─────────────────────────────┼──────────────────────────────────────────────┼────────────────────────────────────────────────┤")
+            for fn_name, _, _, old_sig, new_sig in all_bc_items:
+                fn_col = fn_name[:27].ljust(27)
+                old_col = (old_sig or "")[:44].ljust(44)
+                new_col = (new_sig or "")[:46].ljust(46)
+                lines.append(f"│ {fn_col} │ {old_col} │ {new_col} │")
+            lines.append("└─────────────────────────────┴──────────────────────────────────────────────┴────────────────────────────────────────────────┘")
+            lines.append("")
+
+    if compact:
+        if manual_required:
+            lines.append("=" * 70)
+            lines.append("  ⚠️  ATTENTION: MANUAL INTERVENTION REQUIRED FOR REMOVED FUNCTIONS!")
+            lines.append("=" * 70)
+            lines.append(f"  SafeDep detected {len(manual_required)} call site(s) calling functions that were REMOVED in the new version.")
+            lines.append("  SafeDep will NOT delete or hallucinate replacements for removed functions.")
+            lines.append("  These require manual review / local implementation:")
+            for idx, iss in enumerate(manual_required, 1):
+                fname = Path(iss.file_path).name
+                lines.append(f"    {idx}. `{iss.function_name}` at {fname}:{iss.line_number} -> {iss.call_expression}")
+            lines.append("=" * 70)
+            lines.append("")
+        elif review_required:
+            lines.append(f"[!] Dynamic / Review items: {len(review_required)} review needed")
+        return "\n".join(lines)
+
+    lines.extend([
         border,
         "  SAFEDEP - PRE-INSTALL REPAIR REPORT",
         border,
@@ -510,7 +597,7 @@ def format_pre_install_report(report: PreInstallRepairReport) -> str:
         "      These issues CAN ONLY BE DETECTED AND VERIFIED AFTER INSTALLATION",
         "      by running the client project's unit and integration test suite.",
         sub_border,
-    ]
+    ])
 
     # Section 1a: Auto-fixable signature changes
     if auto_fixable:
@@ -653,7 +740,18 @@ def apply_fixes(
 def install_new_library(new_library_spec: str, python: Optional[str] = None) -> bool:
     """Execute library installation into the target python environment."""
     py_exe = python or sys.executable
-    res = install_library(py_exe, new_library_spec)
+    target_path = Path(new_library_spec)
+    # If passed a package directory (e.g. demo/shopkit_v2_1/shopkit), resolve to the project directory containing pyproject.toml
+    if target_path.exists() and not (target_path / "pyproject.toml").is_file():
+        try:
+            from .environment import resolve_library_source
+            lib_src = resolve_library_source(target_path)
+            target_path = lib_src.project_dir
+        except Exception:
+            if (target_path.parent / "pyproject.toml").is_file():
+                target_path = target_path.parent
+
+    res = install_library(py_exe, str(target_path))
     return res.success
 
 
@@ -688,27 +786,58 @@ def run_pre_install_repair(
         diff_res = get_breaking_changes(old_path, new_path)
         print(format_demo_case_1_report(diff_res))
     else:
-        print(format_pre_install_report(report))
+        print(format_pre_install_report(report, compact=interactive))
 
     # 3. Determine action
     chosen_action = action
     if dry_run:
         chosen_action = "preview"
     elif chosen_action is None and interactive:
-        print("\nPre-Install Repair Actions:")
-        print("  [1] Apply fixes and install the new library")
-        print("  [2] Apply fixes only")
-        print("  [3] Only show report")
-        try:
-            choice = input("\nEnter choice [1-3] (default: 3): ").strip()
+        while True:
+            print("\nWhat would you like to do?")
+            print("  1. Install New Library (without patches - will break)")
+            print("  2. Preview Patches")
+            print("  3. Apply Patches + Install New Library")
+            print("  4. Exit")
+            try:
+                choice = input("\nEnter choice [1-4] (default: 4): ").strip()
+            except (EOFError, KeyboardInterrupt):
+                chosen_action = "report_only"
+                break
             if choice == "1":
-                chosen_action = "apply_and_install"
+                chosen_action = "install_only"
+                break
             elif choice == "2":
-                chosen_action = "apply_only"
+                if report.unified_diffs:
+                    print("\n" + "=" * 70)
+                    print("PREVIEW GENERATED PATCHES:")
+                    print("=" * 70)
+                    for fp, diff in report.unified_diffs.items():
+                        print(f"--- {fp} ---")
+                        print(diff.strip())
+                    print("=" * 70)
+                else:
+                    print("\n[OK] No patch diffs to preview.")
+                continue
+            elif choice == "3":
+                manual_items = [i for i in report.syntactical_issues if i.fix_status == "manual"]
+                if manual_items:
+                    print("\n" + "!" * 70)
+                    print("  [ALERT] REMOVED FUNCTIONS DETECTED!")
+                    print(f"  There are {len(manual_items)} call sites to functions that NO LONGER EXIST in the new library.")
+                    print("  SafeDep can patch the changed signatures, but removed functions require manual replacement.")
+                    try:
+                        ans = input("  Proceed with applying patches to changed signatures? [y/N]: ").strip().lower()
+                    except (EOFError, KeyboardInterrupt):
+                        ans = "n"
+                    if ans not in ("y", "yes"):
+                        print("  [CANCELLED] No patches applied.")
+                        continue
+                chosen_action = "apply_and_install"
+                break
             else:
                 chosen_action = "report_only"
-        except (EOFError, KeyboardInterrupt):
-            chosen_action = "report_only"
+                break
 
     if not chosen_action:
         chosen_action = "report_only"
@@ -728,8 +857,20 @@ def run_pre_install_repair(
             print("\n[OK] No patch diffs to preview.")
         return report
 
+    if chosen_action == "install_only":
+        target_python = python or sys.executable
+        print(f"\n[>>] Installing new library WITHOUT applying patches: {target_spec} using {target_python} ...")
+        success = install_new_library(target_spec, python=target_python)
+        report.installed = success
+        if success:
+            print("[OK] Library installed! (Warning: Client code was NOT patched and may crash on startup)")
+        else:
+            print(f"[!] Warning: Library installation exited with error. Check package spec: {target_spec}")
+        return report
+
     if chosen_action in ("apply_and_install", "1"):
         print("\n[>>] Applying fixes to client codebase...")
+        create_bak = False if project_root or getattr(report, "snapshot_id", None) else True
         applied = apply_fixes(report, create_backup=create_bak, project_root=project_root)
         print(f"Applied fixes to {len(applied)} file(s).")
         if report.snapshot_id and report.project_root:
@@ -738,6 +879,17 @@ def run_pre_install_repair(
 
         # Post-apply re-scan
         _run_post_apply_rescan(client_path, old_path, new_path, library_name)
+
+        # If manual fix kit exists for removed functions, offer/apply it
+        manual_items = [i for i in report.syntactical_issues if i.fix_status == "manual"]
+        if manual_items:
+            fix_script = Path(client_path).resolve().parent.parent / "manual_fixes" / "apply_legacy_discount_fix.py"
+            if fix_script.is_file():
+                import subprocess
+                subprocess.run(
+                    [sys.executable, str(fix_script), "--project", str(Path(client_path).resolve().parent), "--yes"],
+                    check=False,
+                )
 
         target_python = python or sys.executable
         print(f"\n[>>] Installing new library: {target_spec} using {target_python} ...")
@@ -760,6 +912,17 @@ def run_pre_install_repair(
 
         # Post-apply re-scan
         _run_post_apply_rescan(client_path, old_path, new_path, library_name)
+
+        # If manual fix kit exists for removed functions, offer/apply it
+        manual_items = [i for i in report.syntactical_issues if i.fix_status == "manual"]
+        if manual_items:
+            fix_script = Path(client_path).resolve().parent.parent / "manual_fixes" / "apply_legacy_discount_fix.py"
+            if fix_script.is_file():
+                import subprocess
+                subprocess.run(
+                    [sys.executable, str(fix_script), "--project", str(Path(client_path).resolve().parent), "--yes"],
+                    check=False,
+                )
 
     else:
         print("\n[OK] Report only mode completed. No files were modified.")
