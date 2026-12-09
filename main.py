@@ -399,6 +399,8 @@ def handle_post_repair(args: argparse.Namespace) -> int:
         _check_api_key_notice()
 
     max_retries = getattr(args, "max_retries", 2)
+    target_python = getattr(args, "python", None)
+    debug_flag = getattr(args, "debug", False)
 
     if is_demo_case_2:
         return _handle_post_repair_demo_case_2(test_p, client_p, max_retries, args)
@@ -408,6 +410,8 @@ def handle_post_repair(args: argparse.Namespace) -> int:
             test_target=test_p,
             client_path=client_p,
             max_retries=max_retries,
+            python=target_python,
+            debug=debug_flag,
         )
     except Exception as exc:
         print(f"\n[ERROR] Post-install repair failed: {exc}", file=sys.stderr)
@@ -553,6 +557,8 @@ def _demo2_run_repair(
             test_target=test_p,
             client_path=client_p,
             max_retries=max_retries,
+            python=target_python,
+            debug=debug_flag,
         )
     except Exception as exc:
         print(f"\n[ERROR] Post-install repair failed: {exc}", file=sys.stderr)
@@ -760,6 +766,8 @@ Examples:
     )
     p_post.add_argument("--client", dest="client_path", default=None, help="Path to client project/file to pinpoint issues")
     p_post.add_argument("--max-retries", dest="max_retries", type=int, default=2, help="Maximum patch retries per failing issue (default: 2)")
+    p_post.add_argument("--python", dest="python", default=None, help="Path to target python executable for running tests")
+    p_post.add_argument("--debug", action="store_true", help="Print debug trace and ratio diagnostics")
     p_post.add_argument("--json", action="store_true", help="Output report in JSON format")
 
     # Command: demo

@@ -17,17 +17,22 @@ Implements the Post-Install Repair mode:
 
 from __future__ import annotations
 
+import ast
 import difflib
+import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional, Union
 
+from .call_fixer import apply_span_edit
 from .patcher import propose_patch
+from .snapshot import create_snapshot, restore_snapshot
 
 
 @dataclass
@@ -123,6 +128,7 @@ def run_pytest(
     extra_args: Optional[list[str]] = None,
     cwd: Optional[Union[str, Path]] = None,
     env: Optional[dict[str, str]] = None,
+    python: Optional[Union[str, Path]] = None,
 ) -> TestSuiteResult:
     """Run the test suite using pytest (falling back to unittest if pytest is not available).
 
@@ -143,8 +149,9 @@ def run_pytest(
     # (or test file's parent directory), so pytest runs within the project / test context.
     work_dir = Path(cwd).resolve() if cwd else (target_p.parent if target_p.is_file() else target_p)
 
+    py_exe = str(python) if python else sys.executable
     cmd = [
-        sys.executable,
+        py_exe,
         "-m",
         "pytest",
         "-p",
@@ -595,6 +602,65 @@ def apply_line_patch(
     return True, original, modified
 
 
+def _passes_anti_cheat(patched_expr: str, orig_callee: str, expected_values: set[float]) -> bool:
+    """Reject patches that drop the original library call or hardcode an expected value."""
+    try:
+        tree = ast.parse(patched_expr.strip())
+    except SyntaxError:
+        return False
+
+    has_call = False
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            name = getattr(node.func, "id", getattr(node.func, "attr", None))
+            if name == orig_callee:
+                has_call = True
+        elif isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
+            val = float(node.value)
+            for exp in expected_values:
+                if abs(val - exp) < 1e-9:
+                    return False
+    return has_call
+
+
+def _parse_expected_actual(error_message: str) -> Optional[tuple[float, float]]:
+    """Parse (expected, actual) from a failing numeric assertion like 'assert 100.0 == 118.0'."""
+    m = re.search(r"assert\s+([-+]?\d+(?:\.\d+)?)\s*==\s*([-+]?\d+(?:\.\d+)?)", error_message)
+    if m:
+        actual = float(m.group(1))
+        expected = float(m.group(2))
+        return expected, actual
+    m2 = re.search(r"([-+]?\d+(?:\.\d+)?)\s*!=\s*([-+]?\d+(?:\.\d+)?)", error_message)
+    if m2:
+        actual = float(m2.group(1))
+        expected = float(m2.group(2))
+        return expected, actual
+    return None
+
+
+def _find_call_span_on_line(file_path: Path, line_no: int, callee_name: str) -> Optional[tuple[int, int, int, int, str]]:
+    """Return (lineno, col_offset, end_lineno, end_col_offset, call_src) for callee_name on line_no."""
+    src_bytes = file_path.read_bytes()
+    tree = ast.parse(src_bytes.decode("utf-8"))
+    lines = src_bytes.splitlines(keepends=True)
+    calls_on_line: list[ast.Call] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and node.lineno == line_no and hasattr(node, "end_lineno") and hasattr(node, "end_col_offset"):
+            calls_on_line.append(node)
+            name = getattr(node.func, "id", getattr(node.func, "attr", None))
+            if name == callee_name:
+                start_abs = sum(len(lines[i]) for i in range(node.lineno - 1)) + node.col_offset
+                end_abs = sum(len(lines[i]) for i in range(node.end_lineno - 1)) + node.end_col_offset
+                return node.lineno, node.col_offset, node.end_lineno, node.end_col_offset, src_bytes[start_abs:end_abs].decode("utf-8")
+    # Fallback for aliased imports (e.g. `from shopkit import calculate_total as _shopkit_calculate_total`)
+    if len(calls_on_line) == 1:
+        node = calls_on_line[0]
+        start_abs = sum(len(lines[i]) for i in range(node.lineno - 1)) + node.col_offset
+        end_abs = sum(len(lines[i]) for i in range(node.end_lineno - 1)) + node.end_col_offset
+        return node.lineno, node.col_offset, node.end_lineno, node.end_col_offset, src_bytes[start_abs:end_abs].decode("utf-8")
+    return None
+
+
 def run_post_install_repair(
     test_target: Union[str, Path],
     client_path: Optional[Union[str, Path]] = None,
@@ -603,6 +669,8 @@ def run_post_install_repair(
     deepseek_model: str = "deepseek-chat",
     cwd: Optional[Union[str, Path]] = None,
     extra_pytest_args: Optional[list[str]] = None,
+    python: Optional[Union[str, Path]] = None,
+    debug: bool = False,
 ) -> PostInstallRepairReport:
     """Orchestrate the complete Post-Install Repair workflow.
 
@@ -627,8 +695,29 @@ def run_post_install_repair(
     Returns:
         PostInstallRepairReport instance.
     """
-    # Step 1: Initial test suite run
-    initial_res = run_pytest(test_target, extra_args=extra_pytest_args, cwd=cwd)
+    # Step 1: Initial test suite run (with call_trace plugin if client_path is provided)
+    trace_data: dict[str, list[dict[str, Any]]] = {}
+    trace_tmp_dir = tempfile.TemporaryDirectory()
+    try:
+        trace_out = Path(trace_tmp_dir.name) / "trace.json"
+        init_extra = list(extra_pytest_args or [])
+        init_env: dict[str, str] = {}
+        if client_path:
+            repo_root = str(Path(__file__).resolve().parent.parent)
+            cur_pp = os.environ.get("PYTHONPATH", "")
+            init_env["PYTHONPATH"] = f"{repo_root}{os.pathsep}{cur_pp}" if cur_pp else repo_root
+            init_env["SAFEDEP_TRACE_CLIENT"] = str(Path(client_path).resolve())
+            init_env["SAFEDEP_TRACE_OUT"] = str(trace_out)
+            init_extra = ["-p", "safedep.call_trace"] + init_extra
+
+        initial_res = run_pytest(test_target, extra_args=init_extra, cwd=cwd, env=init_env or None, python=python)
+        if trace_out.is_file():
+            try:
+                trace_data = json.loads(trace_out.read_text(encoding="utf-8"))
+            except Exception:
+                trace_data = {}
+    finally:
+        trace_tmp_dir.cleanup()
 
     if initial_res.passed:
         # All tests already pass — nothing to repair
@@ -645,6 +734,113 @@ def run_post_install_repair(
     # Step 2: Identify test failures from test output
     combined_output = initial_res.stdout + "\n" + initial_res.stderr
     raw_issues = identify_test_failures(combined_output, client_path=client_path)
+
+    # Step 2b: Ratio-based deterministic repair using call_trace
+    fixed_issues: list[PostInstallIssue] = []
+    failed_issues: list[PostInstallIssue] = []
+    patched_files: dict[str, str] = {}
+    unified_diffs: dict[str, str] = {}
+
+    if client_path and trace_data:
+        # Map (file_path, line_number, callee_name) -> list of (issue, expected, actual)
+        site_assertions: dict[tuple[str, int, str], list[tuple[PostInstallIssue, float, float]]] = {}
+        for raw_iss in raw_issues:
+            parsed = _parse_expected_actual(raw_iss.error_message)
+            if debug:
+                print(f"[DEBUG] Failing test: {raw_iss.test_name} | err={raw_iss.error_message!r} | parsed={parsed}")
+            if not parsed:
+                continue
+            expected, actual = parsed
+            if actual == 0:
+                continue
+            # Find matching trace entry for this test
+            for nodeid, calls in trace_data.items():
+                if raw_iss.test_name in nodeid or nodeid.endswith("::" + raw_iss.test_name):
+                    if debug:
+                        print(f"[DEBUG]   Traced calls for {nodeid}: {calls}")
+                    for c in calls:
+                        if c.get("return_type") in ("int", "float"):
+                            key = (c["file_path"], int(c["line_number"]), c["callee_name"])
+                            site_assertions.setdefault(key, []).append((raw_iss, expected, actual))
+
+        proj_root = Path(client_path).resolve().parent if (Path(client_path).resolve() / "__init__.py").is_file() else Path(client_path).resolve()
+        initial_failed_set = set(initial_res.failed_test_names)
+
+        for (fpath_str, lineno, callee), entries in site_assertions.items():
+            ratios = {round(exp / act, 4) for _, exp, act in entries}
+            if debug:
+                print(f"[DEBUG] Candidate {fpath_str}:{lineno} ({callee}) -> {len(entries)} assertions, ratios={ratios}")
+            if len(entries) < 2:
+                if debug:
+                    print("[DEBUG]   Rejected: fewer than 2 numeric assertions")
+                continue
+            if len(ratios) != 1:
+                if debug:
+                    print("[DEBUG]   Rejected: inconsistent ratios")
+                continue
+            factor = next(iter(ratios))
+            if abs(factor - 1.0) < 1e-6:
+                if debug:
+                    print("[DEBUG]   Rejected: factor == 1.0")
+                continue
+
+            fpath = Path(fpath_str)
+            if not fpath.is_file():
+                continue
+            span = _find_call_span_on_line(fpath, lineno, callee)
+            if not span:
+                continue
+            s_line, s_col, e_line, e_col, call_src = span
+            new_expr = f"round({call_src} * {factor}, 2)  # SafeDep: factor inferred from failing tests"
+            exp_vals = {exp for _, exp, _ in entries}
+            actual_callee = call_src.split("(")[0].strip().split(".")[-1]
+            if not _passes_anti_cheat(new_expr.split("#")[0].strip(), actual_callee, exp_vals):
+                if debug:
+                    print(f"[DEBUG]   Rejected by anti-cheat: {new_expr}")
+                continue
+
+            orig_bytes = fpath.read_bytes()
+            snap = create_snapshot(proj_root, [fpath], label="post-repair")
+            new_bytes = apply_span_edit(orig_bytes, s_line, s_col, e_line, e_col, new_expr.encode("utf-8"))
+            fpath.write_bytes(new_bytes)
+            _invalidate_bytecode_cache(fpath)
+
+            verify_res = run_pytest(test_target, extra_args=extra_pytest_args, cwd=cwd, python=python)
+            verify_failed_set = set(verify_res.failed_test_names)
+            if len(verify_failed_set) < len(initial_failed_set) and verify_failed_set.issubset(initial_failed_set):
+                orig_text = orig_bytes.decode("utf-8", errors="replace")
+                new_text = new_bytes.decode("utf-8", errors="replace")
+                diff = "\n".join(difflib.unified_diff(orig_text.splitlines(), new_text.splitlines(), fromfile=f"a/{fpath.name}", tofile=f"b/{fpath.name}", lineterm=""))
+                patched_files[str(fpath)] = new_text
+                unified_diffs[str(fpath)] = diff
+                rep_iss = entries[0][0]
+                rep_iss.file_path = str(fpath)
+                rep_iss.line_number = lineno
+                rep_iss.call_expression = call_src
+                rep_iss.proposed_fix = new_expr
+                rep_iss.fixed = True
+                rep_iss.attempt_count = 1
+                fixed_issues.append(rep_iss)
+                print(f"\n[OK] Ratio patch accepted for {fpath.name}:{lineno}")
+                print(f"Snapshot ID: {snap.snapshot_id}")
+                print(f"Undo command: python main.py snapshots restore --project {proj_root} --id {snap.snapshot_id}")
+                print(diff)
+                return PostInstallRepairReport(
+                    initial_tests_passed=False,
+                    final_tests_passed=verify_res.passed,
+                    total_issues_detected=len(raw_issues),
+                    fixed_count=len(fixed_issues),
+                    failed_count=len(verify_failed_set),
+                    fixed_issues=fixed_issues,
+                    failed_issues=[],
+                    patched_files=patched_files,
+                    unified_diffs=unified_diffs,
+                    test_output_before=initial_res.stdout,
+                    test_output_after=verify_res.stdout,
+                )
+            else:
+                restore_snapshot(proj_root, snap.snapshot_id)
+                _invalidate_bytecode_cache(fpath)
 
     target_p = Path(test_target)
     work_dir = Path(cwd) if cwd else (target_p.parent if target_p.is_file() else target_p)
