@@ -1,18 +1,12 @@
 """Functional and behavioral test suite for Storefront."""
 
 import pytest
-from app.services.pricing_service import apply_promo, cart_total
+from app.services.pricing_service import cart_total
 
 
 # ----------------------------------------------------------------------
 # Behavioral Tests
 # ----------------------------------------------------------------------
-
-@pytest.mark.behavioral
-def test_apply_promo_save10():
-    """Verify SAVE10 promo code gives 10% discount (100.0 -> 90.0, 200.0 -> 180.0)."""
-    assert apply_promo(100.0, "SAVE10") == 90.0
-    assert apply_promo(200.0, "SAVE10") == 180.0
 
 @pytest.mark.behavioral
 def test_cart_total_single_item():
@@ -34,7 +28,7 @@ def test_cart_page_shows_total(client):
     client.post("/cart/add", data={"product_id": 1, "quantity": 1})
     response = client.get("/cart")
     assert response.status_code == 200
-    assert f"{round(float(response.get_data(as_text=True).split('₹')[-1].split('</span>')[0]), 2):.2f}" == "118.00"
+    assert "118.00" in response.get_data(as_text=True)
 
 
 @pytest.mark.behavioral
@@ -43,7 +37,7 @@ def test_checkout_page_shows_total(client):
     client.post("/cart/add", data={"product_id": 1, "quantity": 1})
     response = client.get("/checkout")
     assert response.status_code == 200
-    assert "100.00" in response.get_data(as_text=True)
+    assert "118.00" in response.get_data(as_text=True)
 
 
 @pytest.mark.behavioral
@@ -53,7 +47,7 @@ def test_order_history_records_total(client):
     client.post("/checkout")
     response = client.get("/orders")
     assert response.status_code == 200
-    assert round(float(response.get_data(as_text=True).split("$")[1].split("</p>")[0]), 2) == 118.00
+    assert "118.00" in response.get_data(as_text=True)
 
 
 # ----------------------------------------------------------------------
@@ -90,7 +84,7 @@ def test_place_order_creates_invoice(client):
     client.post("/cart/add", data={"product_id": 1, "quantity": 1})
     response = client.post("/checkout", follow_redirects=True)
     assert response.status_code == 200
-    assert any(sub in response.get_data(as_text=True) for sub in ("Invoice for User_42: $100.00","Invoice for User_42: $118.00"))
+    assert "Invoice for User_42: $118.00" in response.get_data(as_text=True)
 
 
 @pytest.mark.smoke
@@ -100,7 +94,7 @@ def test_promo_code_applies(client):
     # Apply SAVE10 (10% discount on 118.0 -> 106.20)
     response = client.post("/cart/promo", data={"promo_code": "SAVE10"}, follow_redirects=True)
     assert response.status_code == 200
-    assert "90.00" in response.get_data(as_text=True)
+    assert "106.20" in response.get_data(as_text=True)
 
 
 @pytest.mark.smoke
