@@ -277,6 +277,14 @@ def handle_analyze(args: argparse.Namespace) -> int:
         library_name = None
 
     try:
+        from safedep.diff_report import write_diff_html
+        html_out = write_diff_html(old_p, new_p, output_path=getattr(args, "html_report", None))
+        if not getattr(args, "json", False):
+            print(f"Diff report: {html_out}")
+    except Exception as exc:
+        print(f"[WARNING] Could not write HTML diff report: {exc}", file=sys.stderr)
+
+    try:
         diff_result = get_breaking_changes(old_p, new_p)
     except SyntaxError as syn_err:
         print(f"\n[ERROR] Python syntax error in library files: {syn_err}", file=sys.stderr)
@@ -341,6 +349,14 @@ def handle_pre_repair(args: argparse.Namespace) -> int:
     dry_run = getattr(args, "dry_run", False)
     project_root = getattr(args, "project_root", None)
     target_python = getattr(args, "python", None)
+
+    try:
+        from safedep.diff_report import write_diff_html
+        html_out = write_diff_html(old_p, new_p, output_path=getattr(args, "html_report", None))
+        if not getattr(args, "json", False):
+            print(f"Diff report: {html_out}")
+    except Exception as exc:
+        print(f"[WARNING] Could not write HTML diff report: {exc}", file=sys.stderr)
 
     try:
         report = run_pre_install_repair(
@@ -706,6 +722,7 @@ Examples:
     p_analyze.add_argument("old_path", help="Path to original (older) library file or directory")
     p_analyze.add_argument("new_path", help="Path to new (updated) library file or directory")
     p_analyze.add_argument("--client", dest="client_path", default=None, help="Path to client project/file to analyze via AST call graph")
+    p_analyze.add_argument("--html-report", dest="html_report", default=None, help="Path to write standalone HTML diff report")
     p_analyze.add_argument("--json", action="store_true", help="Output results in JSON format")
 
     # Command: pre-repair
@@ -726,6 +743,7 @@ Examples:
     p_pre.add_argument("--dry-run", action="store_true", help="Preview patch diffs without modifying files")
     p_pre.add_argument("--project-root", dest="project_root", default=None, help="Root path of the project for snapshots")
     p_pre.add_argument("--python", dest="python", default=None, help="Path to target python executable for installation")
+    p_pre.add_argument("--html-report", dest="html_report", default=None, help="Path to write standalone HTML diff report")
     p_pre.add_argument("--json", action="store_true", help="Output report in JSON format")
 
     # Command: post-repair

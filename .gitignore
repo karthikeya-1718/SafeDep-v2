@@ -1,6 +1,14 @@
 # Byte-compiled / optimized / DLL files
 .env
-!.env.example
+.bak
+*.bak
+.safedep/
+safedep_diff_*.html
+!.env
+.bak
+*.bak
+.safedep/
+safedep_diff_*.html.example
 __pycache__/
 *.py[cod]
 *$py.class
@@ -28,6 +36,10 @@ wheels/
 
 # Virtual environments
 .env
+.bak
+*.bak
+.safedep/
+safedep_diff_*.html
 .venv
 .venv/
 venv/
@@ -39,6 +51,7 @@ venv.bak/
 test-v1/
 .safedep_envs/
 .safedep/
+safedep_diff_*.html
 
 # Testing
 .pytest_cache/

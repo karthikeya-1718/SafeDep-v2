@@ -17,19 +17,37 @@ import re
 import sys
 from pathlib import Path
 
-# Local implementation of v1 discount rules to inject
-LOCAL_DISCOUNT_FUNCTION = """
+def _load_v1_discount_rates() -> tuple[dict[str, float], float]:
+    """Read discount_rates and default rate from demo/shopkit_v1/shopkit/__init__.py."""
+    v1_init = Path(__file__).resolve().parents[1] / "shopkit_v1" / "shopkit" / "__init__.py"
+    source = v1_init.read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef) and node.name == "legacy_discount":
+            rates: dict[str, float] = {}
+            default_rate = 0.05
+            for stmt in ast.walk(node):
+                if isinstance(stmt, ast.Dict):
+                    keys = [ast.literal_eval(k) for k in stmt.keys if k is not None]
+                    vals = [ast.literal_eval(v) for v in stmt.values]
+                    rates = dict(zip(keys, vals))
+                elif isinstance(stmt, ast.Call) and isinstance(stmt.func, ast.Attribute) and stmt.func.attr == "get":
+                    if len(stmt.args) >= 2:
+                        default_rate = float(ast.literal_eval(stmt.args[1]))
+            if rates:
+                return rates, default_rate
+    raise RuntimeError(f"Could not extract legacy_discount rates from {v1_init}")
 
-def apply_discount_code(amount: float, code: str) -> float:
-    \"\"\"Apply promotional discount code to an amount using legacy calculation rules.\"\"\"
-    discount_rates: dict[str, float] = {
-        "SAVE10": 0.20,
-        "SAVE20": 0.20,
-        "HALF": 0.50,
-    }
-    rate = discount_rates.get(code.upper(), 0.05)
-    return round(amount * (1.0 - rate), 2)
-"""
+
+def _build_local_discount_function() -> str:
+    rates, default_rate = _load_v1_discount_rates()
+    return (
+        "\n\ndef apply_discount_code(amount: float, code: str) -> float:\n"
+        '    """Apply promotional discount code to an amount using legacy calculation rules."""\n'
+        f"    discount_rates: dict[str, float] = {rates!r}\n"
+        f"    rate = discount_rates.get(code.upper(), {default_rate!r})\n"
+        "    return round(amount * (1.0 - rate), 2)\n"
+    )
 
 
 def apply_fix(project_dir: Path) -> bool:
@@ -59,7 +77,7 @@ def apply_fix(project_dir: Path) -> bool:
 
     # 2. Append the local helper function if not already present
     if "def apply_discount_code(" not in new_content:
-        new_content = new_content.rstrip() + "\n" + LOCAL_DISCOUNT_FUNCTION
+        new_content = new_content.rstrip() + "\n" + _build_local_discount_function()
 
     # 3. Check if 'shopkit' is used anywhere else in the file
     # Parse to see if 'shopkit' appears other than in 'import shopkit'
@@ -87,7 +105,7 @@ def main() -> int:
     args = parser.parse_args()
 
     proj = Path(args.project).resolve()
-    if not args.yes:
+    if not args.yes and sys.stdin.isatty() and sys.stdout.isatty():
         print("\n[MANUAL FIX] `shopkit.legacy_discount` was removed in the new library.")
         print(f"Proposed action: Vendor `apply_discount_code()` locally in {proj / 'app' / 'services' / 'pricing_service.py'}")
         try:

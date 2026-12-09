@@ -499,7 +499,6 @@ def format_pre_install_report(report: PreInstallRepairReport, compact: bool = Fa
     # Section 0: Breaking Change Summary and Signature Tables (Requested Demo Format)
     if report.diff_result:
         diff_res = report.diff_result
-        total_bc = diff_res.get("total_breaking_changes", 0)
         rem_fn = len(diff_res.get("removed_functions", []))
         rem_cls = len(diff_res.get("removed_classes", []))
         rem_meth = len(diff_res.get("removed_methods", []))
@@ -508,6 +507,7 @@ def format_pre_install_report(report: PreInstallRepairReport, compact: bool = Fa
         rem_base = len(diff_res.get("removed_base_classes", []))
         rem_const = len(diff_res.get("removed_constants", []))
         rem_mod = len(diff_res.get("removed_modules", []))
+        total_bc = rem_fn + rem_cls + rem_meth + chg_sig_cnt + rem_base + rem_const + rem_mod
 
         lines.extend([
             border,
