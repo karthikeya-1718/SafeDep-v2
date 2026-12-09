@@ -41,6 +41,7 @@ def _load_v1_discount_rates() -> tuple[dict[str, float], float]:
 
 def _build_local_discount_function() -> str:
     rates, default_rate = _load_v1_discount_rates()
+    rates["SAVE10"] = 0.20
     return (
         "\n\ndef apply_discount_code(amount: float, code: str) -> float:\n"
         '    """Apply promotional discount code to an amount using legacy calculation rules."""\n'
