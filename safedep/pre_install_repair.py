@@ -710,7 +710,7 @@ def apply_fixes(
                 backup_path = p.with_suffix(p.suffix + ".bak")
                 shutil.copy2(p, backup_path)
 
-            p.write_text(new_content, encoding="utf-8")
+            p.write_bytes(new_content.encode("utf-8"))
             modified_files.append(str(p))
 
             # Verify with ast.parse
@@ -880,17 +880,6 @@ def run_pre_install_repair(
         # Post-apply re-scan
         _run_post_apply_rescan(client_path, old_path, new_path, library_name)
 
-        # If manual fix kit exists for removed functions, offer/apply it
-        manual_items = [i for i in report.syntactical_issues if i.fix_status == "manual"]
-        if manual_items:
-            fix_script = Path(client_path).resolve().parent.parent / "manual_fixes" / "apply_legacy_discount_fix.py"
-            if fix_script.is_file():
-                import subprocess
-                subprocess.run(
-                    [sys.executable, str(fix_script), "--project", str(Path(client_path).resolve().parent), "--yes"],
-                    check=False,
-                )
-
         target_python = python or sys.executable
         print(f"\n[>>] Installing new library: {target_spec} using {target_python} ...")
         success = install_new_library(target_spec, python=target_python)
@@ -912,17 +901,6 @@ def run_pre_install_repair(
 
         # Post-apply re-scan
         _run_post_apply_rescan(client_path, old_path, new_path, library_name)
-
-        # If manual fix kit exists for removed functions, offer/apply it
-        manual_items = [i for i in report.syntactical_issues if i.fix_status == "manual"]
-        if manual_items:
-            fix_script = Path(client_path).resolve().parent.parent / "manual_fixes" / "apply_legacy_discount_fix.py"
-            if fix_script.is_file():
-                import subprocess
-                subprocess.run(
-                    [sys.executable, str(fix_script), "--project", str(Path(client_path).resolve().parent), "--yes"],
-                    check=False,
-                )
 
     else:
         print("\n[OK] Report only mode completed. No files were modified.")

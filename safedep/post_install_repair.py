@@ -65,6 +65,7 @@ class TestSuiteResult:
     failed_test_names: list[str] = field(default_factory=list)
     total_tests: int = 0
     failed_count: int = 0
+    has_collection_error: bool = False
 
 
 @dataclass
@@ -230,13 +231,22 @@ def run_pytest(
     for match in re.finditer(r"^(?:FAIL|ERROR):\s+([^\s]+)", combined_output, re.MULTILINE):
         failed_names.append(match.group(1))
 
+    # Match pytest collection/load errors: ERROR collecting ... or Interrupted: ...
+    has_collection_err = bool(
+        re.search(r"^ERROR\b", combined_output, re.MULTILINE)
+        or "Interrupted:" in combined_output
+        or returncode not in (0, 1)
+    )
+    for match in re.finditer(r"^ERROR\s+([^\s]+)", combined_output, re.MULTILINE):
+        failed_names.append(match.group(1))
+
     # Deduplicate preserving order
     unique_failed: list[str] = []
     for fn in failed_names:
         if fn not in unique_failed:
             unique_failed.append(fn)
 
-    passed = (returncode == 0)
+    passed = (returncode == 0) and not has_collection_err
 
     return TestSuiteResult(
         passed=passed,
@@ -245,7 +255,8 @@ def run_pytest(
         stderr=stderr,
         failed_test_names=unique_failed,
         total_tests=max(len(unique_failed), 1) if not passed else 1,
-        failed_count=len(unique_failed),
+        failed_count=max(len(unique_failed), 1) if not passed else len(unique_failed),
+        has_collection_error=has_collection_err,
     )
 
 
@@ -522,20 +533,6 @@ def _resolve_and_map_issue(
                                 end = min(len(c_lines), target_lineno + 3)
                                 issue.code_context = "\n".join(c_lines[start:end])
                                 return issue
-                # Fallback for Flask route tests (e.g. test_promo_code_applies):
-                # if test_name mentions 'promo' and a client file defines apply_discount_code, map to its SAVE10 line
-                if "promo" in issue.test_name.lower():
-                    for cfile in client_candidates:
-                        if not cfile.is_file():
-                            continue
-                        c_lines = cfile.read_text(encoding="utf-8").splitlines()
-                        for idx, ln in enumerate(c_lines, 1):
-                            if '"SAVE10"' in ln or "'SAVE10'" in ln:
-                                issue.file_path = str(cfile)
-                                issue.line_number = idx
-                                issue.call_expression = ln.strip()
-                                issue.code_context = "\n".join(c_lines[max(0, idx - 4):min(len(c_lines), idx + 3)])
-                                return issue
             except Exception:
                 pass
 
@@ -805,7 +802,12 @@ def run_post_install_repair(
             if not span:
                 continue
             s_line, s_col, e_line, e_col, call_src = span
-            new_expr = f"round({call_src} * {factor}, 2)  # SafeDep: factor inferred from failing tests"
+            orig_bytes = fpath.read_bytes()
+            orig_lines = orig_bytes.splitlines()
+            line_bytes = orig_lines[e_line - 1] if 1 <= e_line <= len(orig_lines) else b""
+            trailing = line_bytes[e_col:].decode("utf-8", errors="replace")
+            suffix = "  # SafeDep: factor inferred from failing tests" if not trailing.strip() else ""
+            new_expr = f"round({call_src} * {factor}, 2){suffix}"
             exp_vals = {exp for _, exp, _ in entries}
             actual_callee = call_src.split("(")[0].strip().split(".")[-1]
             if not _passes_anti_cheat(new_expr.split("#")[0].strip(), actual_callee, exp_vals):
@@ -813,15 +815,25 @@ def run_post_install_repair(
                     print(f"[DEBUG]   Rejected by anti-cheat: {new_expr}")
                 continue
 
-            orig_bytes = fpath.read_bytes()
             snap = create_snapshot(proj_root, [fpath], label="post-repair")
             new_bytes = apply_span_edit(orig_bytes, s_line, s_col, e_line, e_col, new_expr.encode("utf-8"))
+            try:
+                ast.parse(new_bytes.decode("utf-8"))
+            except SyntaxError:
+                restore_snapshot(proj_root, snap.snapshot_id)
+                continue
             fpath.write_bytes(new_bytes)
             _invalidate_bytecode_cache(fpath)
 
             verify_res = run_pytest(test_target, extra_args=extra_pytest_args, cwd=cwd, python=python)
             verify_failed_set = set(verify_res.failed_test_names)
-            if len(verify_failed_set) < len(initial_failed_set) and verify_failed_set.issubset(initial_failed_set):
+            gate_ok = (
+                not verify_res.has_collection_error
+                and verify_res.returncode in (0, 1)
+                and len(verify_failed_set) < len(initial_failed_set)
+                and verify_failed_set.issubset(initial_failed_set)
+            )
+            if gate_ok:
                 orig_text = orig_bytes.decode("utf-8", errors="replace")
                 new_text = new_bytes.decode("utf-8", errors="replace")
                 diff = "\n".join(difflib.unified_diff(orig_text.splitlines(), new_text.splitlines(), fromfile=f"a/{fpath.name}", tofile=f"b/{fpath.name}", lineterm=""))
@@ -839,19 +851,27 @@ def run_post_install_repair(
                 print(f"Snapshot ID: {snap.snapshot_id}")
                 print(f"Undo command: python main.py snapshots restore --project {proj_root} --id {snap.snapshot_id}")
                 print(diff)
-                return PostInstallRepairReport(
-                    initial_tests_passed=False,
-                    final_tests_passed=verify_res.passed,
-                    total_issues_detected=len(raw_issues),
-                    fixed_count=len(fixed_issues),
-                    failed_count=len(verify_failed_set),
-                    fixed_issues=fixed_issues,
-                    failed_issues=[],
-                    patched_files=patched_files,
-                    unified_diffs=unified_diffs,
-                    test_output_before=initial_res.stdout,
-                    test_output_after=verify_res.stdout,
-                )
+                # Continue to remaining failing tests instead of returning early
+                initial_res = verify_res
+                initial_failed_set = verify_failed_set
+                raw_issues = [
+                    r for r in raw_issues
+                    if any(r.test_name == fn or fn.endswith("::" + r.test_name) or r.test_name.endswith("::" + fn) for fn in verify_failed_set)
+                ]
+                if not raw_issues:
+                    return PostInstallRepairReport(
+                        initial_tests_passed=False,
+                        final_tests_passed=verify_res.passed,
+                        total_issues_detected=len(fixed_issues),
+                        fixed_count=len(fixed_issues),
+                        failed_count=len(verify_failed_set),
+                        fixed_issues=fixed_issues,
+                        failed_issues=[],
+                        patched_files=patched_files,
+                        unified_diffs=unified_diffs,
+                        test_output_before=initial_res.stdout,
+                        test_output_after=verify_res.stdout,
+                    )
             else:
                 restore_snapshot(proj_root, snap.snapshot_id)
                 _invalidate_bytecode_cache(fpath)
@@ -880,11 +900,6 @@ def run_post_install_repair(
             deduped_issues.append(issue)
     issues = deduped_issues
 
-    fixed_issues: list[PostInstallIssue] = []
-    failed_issues: list[PostInstallIssue] = []
-    patched_files: dict[str, str] = {}
-    unified_diffs: dict[str, str] = {}
-
     # Step 3: Iterate through detected issues and attempt test-gated repair
     for issue in issues:
         target_path = Path(issue.file_path)
@@ -898,7 +913,8 @@ def run_post_install_repair(
             failed_issues.append(issue)
             continue
 
-        original_content = target_path.read_text(encoding="utf-8")
+        current_bytes = target_path.read_bytes()
+        original_content = current_bytes.decode("utf-8")
         current_content = original_content
         issue_resolved = False
 
@@ -951,9 +967,15 @@ def run_post_install_repair(
             )
             if not ok:
                 continue
+            try:
+                ast.parse(after_patch)
+            except SyntaxError:
+                target_path.write_bytes(current_bytes)
+                _invalidate_bytecode_cache(target_path)
+                continue
 
             # Step 5: Test-gating — Re-run test suite to verify fix
-            verify_res = run_pytest(test_target, extra_args=extra_pytest_args, cwd=cwd)
+            verify_res = run_pytest(test_target, extra_args=extra_pytest_args, cwd=cwd, python=python)
 
             # Check if this test is still failing
             still_failing = any(
@@ -962,7 +984,12 @@ def run_post_install_repair(
                 or issue.test_name.endswith("::" + fn)
                 for fn in verify_res.failed_test_names
             )
-            is_test_fixed = (not still_failing) and (verify_res.passed or verify_res.failed_count < initial_res.failed_count)
+            is_test_fixed = (
+                not verify_res.has_collection_error
+                and verify_res.returncode in (0, 1)
+                and (not still_failing)
+                and (verify_res.passed or verify_res.failed_count < initial_res.failed_count)
+            )
 
             if is_test_fixed:
                 # ACCEPTED! Keep the patch
@@ -991,7 +1018,7 @@ def run_post_install_repair(
                 break
             else:
                 # REVERT! Test failed, reject candidate patch
-                target_path.write_text(current_content, encoding="utf-8")
+                target_path.write_bytes(current_bytes)
                 _invalidate_bytecode_cache(target_path)
                 issue.error_output = (verify_res.stdout + "\n" + verify_res.stderr)[:300]
 
@@ -999,7 +1026,7 @@ def run_post_install_repair(
             failed_issues.append(issue)
 
     # Step 4: Final test run to verify the overall status
-    final_res = run_pytest(test_target, extra_args=extra_pytest_args, cwd=cwd)
+    final_res = run_pytest(test_target, extra_args=extra_pytest_args, cwd=cwd, python=python)
 
     return PostInstallRepairReport(
         initial_tests_passed=initial_res.passed,
