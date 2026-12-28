@@ -16,10 +16,13 @@ so test-level patches override this fixture's block without any conflict.
 
 from __future__ import annotations
 
+import os
 import urllib.request
 from unittest.mock import patch
 
 import pytest
+
+os.environ["SAFEDEP_NO_DOTENV"] = "1"
 
 
 @pytest.fixture(autouse=True)

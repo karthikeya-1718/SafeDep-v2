@@ -405,6 +405,9 @@ def handle_post_repair(args: argparse.Namespace) -> int:
     if is_demo_case_2:
         return _handle_post_repair_demo_case_2(test_p, client_p, max_retries, args)
 
+    target_python = getattr(args, "python", None)
+    debug_flag = getattr(args, "debug", False)
+
     try:
         report = run_post_install_repair(
             test_target=test_p,
@@ -551,6 +554,9 @@ def _demo2_run_repair(
     print("  [This may take 30-90 seconds depending on LLM response time...]\n")
 
     _check_api_key_notice()
+
+    target_python = getattr(args, "python", None)
+    debug_flag = getattr(args, "debug", False)
 
     try:
         report = run_post_install_repair(

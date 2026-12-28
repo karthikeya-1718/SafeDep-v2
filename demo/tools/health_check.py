@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 
-def run_health_check(python_exe: str, project_dir: str) -> tuple[int, str]:
+def run_health_check(python_exe: str, project_dir: str, tests_path: str | None = None) -> tuple[int, str]:
     """Execute probe_site.py with target python and format output."""
     tools_dir = Path(__file__).resolve().parent
     probe_script = tools_dir / "probe_site.py"
@@ -86,6 +86,19 @@ def run_health_check(python_exe: str, project_dir: str) -> tuple[int, str]:
         lines.append("RESULT: UNHEALTHY (One or more routes failed)")
         exit_code = 1
 
+    if tests_path:
+        import re
+        t_cmd = [python_exe, "-m", "pytest", str(Path(tests_path).resolve()), "-q", "-k", "not structure"]
+        t_proc = subprocess.run(t_cmd, capture_output=True, text=True, cwd=str(Path(project_dir).resolve()), check=False)
+        out = t_proc.stdout + "\n" + t_proc.stderr
+        m_pass = re.search(r"(\d+)\s+passed", out)
+        m_fail = re.search(r"(\d+)\s+failed", out)
+        n_pass = int(m_pass.group(1)) if m_pass else 0
+        n_fail = int(m_fail.group(1)) if m_fail else (1 if t_proc.returncode != 0 else 0)
+        lines.append(f"TESTS: {n_pass} passed, {n_fail} failed")
+        if t_proc.returncode != 0 or n_fail > 0:
+            exit_code = 1
+
     return exit_code, "\n".join(lines)
 
 
@@ -93,9 +106,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Run storefront health check via target Python")
     parser.add_argument("--python", required=True, help="Path to target python executable")
     parser.add_argument("--project", default="demo/storefront", help="Path to storefront project root")
+    parser.add_argument("--tests", default=None, help="Optional path to pytest tests to run")
 
     args = parser.parse_args()
-    code, report = run_health_check(args.python, args.project)
+    code, report = run_health_check(args.python, args.project, tests_path=args.tests)
     print(report)
     return code
 

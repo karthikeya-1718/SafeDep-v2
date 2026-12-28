@@ -33,10 +33,8 @@ demo/
 
 ### 1. Analyze breaking changes
 ```bash
-python main.py analyze demo/shopkit_v1/__init__.py demo/shopkit_v2/__init__.py --client demo/storefront/app.py
 ```
 
 ### 2. Run Pre-Install Repair
 ```bash
-python main.py pre-repair demo/shopkit_v1/__init__.py demo/shopkit_v2/__init__.py --client demo/storefront/app.py --action report_only
 ```

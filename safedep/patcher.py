@@ -52,6 +52,8 @@ def _load_dotenv() -> None:
     Uses python-dotenv when available; silently skips loading when the
     package is not installed (all other functionality is unaffected).
     """
+    if os.environ.get("SAFEDEP_NO_DOTENV") == "1":
+        return
     try:
         from dotenv import load_dotenv  # type: ignore[import]
     except ImportError:
