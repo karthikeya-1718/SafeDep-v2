@@ -1,10 +1,10 @@
 """Order service module."""
 
 from app import config
-from app.data import CART_ITEMS, ORDERS
+from app.data import APPLIED_PROMO, CART_ITEMS, ORDERS
 from app.helpers.db_helpers import fetch_order_history
 from app.services.notification_service import send_order_confirmation
-from app.services.pricing_service import cart_total
+from app.services.pricing_service import apply_promo, cart_total
 from shopkit import fetch_user_profile, format_invoice
 
 
@@ -22,6 +22,9 @@ def place_order(user_id: int) -> dict:
 
     current_cart = list(CART_ITEMS)
     total_val = cart_total(current_cart)
+    promo_code = APPLIED_PROMO.get("code", "")
+    if promo_code:
+        total_val = apply_promo(total_val, promo_code)
 
     invoice_str = create_invoice(customer_name, total_val)
     notify_res = send_order_confirmation(user_id)
@@ -36,6 +39,7 @@ def place_order(user_id: int) -> dict:
     }
     ORDERS.append(order_entry)
     CART_ITEMS.clear()
+    APPLIED_PROMO.clear()
 
     return order_entry
 
