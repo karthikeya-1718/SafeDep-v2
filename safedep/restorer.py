@@ -462,7 +462,7 @@ def generate_function_with_llm(
     api_key: Optional[str] = None,
 ) -> Optional[str]:
     """Ask the configured LLM (temperature=0) to rewrite func_name using old_source + release_note."""
-    from .patcher import PROVIDERS, get_active_provider
+    from .patcher import PROVIDERS, build_llm_headers, get_active_provider
 
     provider, key = get_active_provider(api_key)
     if not provider or not key:
@@ -498,10 +498,7 @@ def generate_function_with_llm(
     req = urllib.request.Request(
         url,
         data=body,
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {key}",
-        },
+        headers=build_llm_headers(key),
         method="POST",
     )
     try:
@@ -515,7 +512,12 @@ def generate_function_with_llm(
             content = "\n".join(lines[1:-1] if lines[-1].strip() == "```" else lines[1:]).strip()
         return content
     except urllib.error.HTTPError as exc:
-        print(f"[INFO] Live AI failed for '{func_name}': HTTP {exc.code}")
+        try:
+            err_body = exc.read().decode("utf-8", errors="replace").strip().replace("\r", " ").replace("\n", " ")[:200]
+        except Exception:
+            err_body = ""
+        detail = f": {err_body}" if err_body else ""
+        print(f"[INFO] Live AI failed for '{func_name}': HTTP {exc.code}{detail}")
         return None
     except Exception as exc:
         print(f"[INFO] Live AI failed for '{func_name}': {type(exc).__name__}: {exc}")

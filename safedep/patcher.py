@@ -42,15 +42,15 @@ from typing import Any, Optional
 # Load .env file — supports both d:\AIML_Project\.env and SafeDep/.env
 # ---------------------------------------------------------------------------
 
-def _load_dotenv() -> None:
+def _load_dotenv(search_dirs: Optional[list[Path]] = None) -> None:
     """Load environment variables from the nearest .env file.
 
     Search order (stops at the first .env found):
     1. SafeDep project root  → ``SafeDep/.env``
     2. Parent workspace root → ``d:/AIML_Project/.env``
 
-    Uses python-dotenv when available; silently skips loading when the
-    package is not installed (all other functionality is unaffected).
+    Skipped completely when ``SAFEDEP_NO_DOTENV=1``. Uses python-dotenv when
+    available; silently skips loading when the package is not installed.
     """
     if os.environ.get("SAFEDEP_NO_DOTENV") == "1":
         return
@@ -59,11 +59,11 @@ def _load_dotenv() -> None:
     except ImportError:
         return  # python-dotenv not installed — skip silently
 
-    # Walk upward from this file (safedep/patcher.py) to find .env
-    search_dirs = [
-        Path(__file__).resolve().parent.parent,          # SafeDep/
-        Path(__file__).resolve().parent.parent.parent,   # d:\AIML_Project\
-    ]
+    if search_dirs is None:
+        search_dirs = [
+            Path(__file__).resolve().parent.parent,          # SafeDep/
+            Path(__file__).resolve().parent.parent.parent,   # d:\AIML_Project\
+        ]
     for directory in search_dirs:
         env_file = directory / ".env"
         if env_file.is_file():
@@ -391,6 +391,15 @@ def _clean_model_response(raw_text: str) -> str:
     return cleaned
 
 
+def build_llm_headers(api_key: str) -> dict[str, str]:
+    """Build standardized HTTP headers for LLM API requests."""
+    return {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {api_key}",
+        "User-Agent": "SafeDep/0.5.0",
+    }
+
+
 def _execute_chat_completion(
     endpoint: str,
     api_key: str,
@@ -408,11 +417,7 @@ def _execute_chat_completion(
             if fallback_m not in models_to_try:
                 models_to_try.append(fallback_m)
 
-    headers = {
-        "Content-Type": "application/json",
-        "Authorization": f"Bearer {api_key}",
-        "User-Agent": "SafeDep/0.5.0",
-    }
+    headers = build_llm_headers(api_key)
 
     for m in models_to_try:
         req_payload = {

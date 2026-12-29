@@ -18,32 +18,11 @@ from pathlib import Path
 from typing import Any, Optional
 
 # ---------------------------------------------------------------------------
-# Load .env file early — before any os.environ reads
+# Load .env file early — before any os.environ reads (via shared helper)
 # ---------------------------------------------------------------------------
+from safedep.patcher import _load_dotenv
 
-def _load_dotenv_early() -> None:
-    """Load the nearest .env file into the environment.
-
-    Searches SafeDep/ then d:\\AIML_Project\\ so that GROQ_API_KEY /
-    DEEPSEEK_API_KEY are visible to the CLI and all sub-modules.
-    """
-    try:
-        from dotenv import load_dotenv  # type: ignore[import]
-    except ImportError:
-        return  # python-dotenv not installed — skip silently
-
-    search_dirs = [
-        Path(__file__).resolve().parent,         # SafeDep/
-        Path(__file__).resolve().parent.parent,  # d:\AIML_Project\
-    ]
-    for directory in search_dirs:
-        env_file = directory / ".env"
-        if env_file.is_file():
-            load_dotenv(dotenv_path=env_file, override=False)
-            break
-
-
-_load_dotenv_early()
+_load_dotenv()
 
 # Configure stdout and stderr to UTF-8 on Windows to safely render box-drawing characters
 if sys.platform == "win32":

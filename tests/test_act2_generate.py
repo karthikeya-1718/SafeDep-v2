@@ -440,3 +440,63 @@ def test_attribute_style_restore_then_post_repair(tmp_path: Path, monkeypatch):
     rep = run_post_install_repair(test_target=tf, client_path=client, cwd=proj, yes=True)
     assert rep.final_tests_passed is True
     assert "0.90" in (client / "_safedep_restored.py").read_text(encoding="utf-8")
+
+
+def test_restorer_uses_shared_headers_and_prints_http_error_body(monkeypatch, capsys):
+    """generate_function_with_llm sends patcher.build_llm_headers (incl. User-Agent) and prints <=200 chars of HTTP error body."""
+    import io
+    import urllib.error
+    import urllib.request
+    from safedep.patcher import build_llm_headers
+    from safedep.restorer import generate_function_with_llm
+
+    fake_key = "gsk-secret-test-key-never-print"
+    monkeypatch.setenv("GROQ_API_KEY", fake_key)
+    seen_headers: dict[str, str] = {}
+    long_error = '{"error":{"message":"Access denied by policy ' + ("x" * 250) + '"}}'
+
+    def fake_urlopen(req, timeout=30):
+        nonlocal seen_headers
+        seen_headers = dict(req.header_items())
+        raise urllib.error.HTTPError(
+            req.full_url,
+            403,
+            "Forbidden",
+            {},
+            io.BytesIO(long_error.encode("utf-8")),
+        )
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+
+    result = generate_function_with_llm(
+        old_source="def foo(a):\n    return a\n",
+        release_note="foo removed",
+        func_name="foo",
+    )
+    assert result is None
+
+    expected = build_llm_headers(fake_key)
+    assert seen_headers.get("User-agent") == expected["User-Agent"]
+    assert seen_headers.get("Content-type") == expected["Content-Type"]
+    assert seen_headers.get("Authorization") == expected["Authorization"]
+
+    out = capsys.readouterr().out
+    assert "HTTP 403" in out
+    assert "Access denied by policy" in out
+    assert fake_key not in out
+    assert "Bearer" not in out
+    # Body truncated to 200 chars
+    assert ("x" * 250) not in out
+
+
+def test_no_dotenv_blocks_loading_from_temp_env(tmp_path: Path, monkeypatch):
+    """When SAFEDEP_NO_DOTENV=1, _load_dotenv does not load keys from a temp .env file."""
+    from safedep.patcher import _load_dotenv
+
+    env_file = tmp_path / ".env"
+    env_file.write_text("SAFEDEP_TEST_KEY=should_not_load\n", encoding="utf-8")
+    monkeypatch.delenv("SAFEDEP_TEST_KEY", raising=False)
+    monkeypatch.setenv("SAFEDEP_NO_DOTENV", "1")
+
+    _load_dotenv(search_dirs=[tmp_path])
+    assert "SAFEDEP_TEST_KEY" not in __import__("os").environ
