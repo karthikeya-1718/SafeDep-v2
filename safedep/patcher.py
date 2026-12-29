@@ -4,7 +4,7 @@ Provides a single public entry-point for generating code patches that fix
 API breaking-change call sites. Supported strategies (in priority order):
 
 1. **Groq API** (remote, checked first via ``GROQ_API_KEY``) — uses fast
-   inference models such as ``llama-3.3-70b-versatile`` or ``openai/gpt-oss-20b``.
+   inference models such as ``openai/gpt-oss-120b`` or ``openai/gpt-oss-20b``.
 2. **DeepSeek API** (remote, checked second via ``DEEPSEEK_API_KEY`` or explicit
    key) — uses ``deepseek-chat``.
 3. **AST rule-based fallback** (offline, deterministic) — handles common
@@ -93,7 +93,7 @@ PROVIDERS: dict[str, ProviderConfig] = {
     "groq": ProviderConfig(
         name="groq",
         endpoint="https://api.groq.com/openai/v1/chat/completions",
-        default_model="llama-3.3-70b-versatile",
+        default_model=os.environ.get("SAFEDEP_GROQ_MODEL") or "openai/gpt-oss-120b",
         env_var="GROQ_API_KEY",
     ),
     "deepseek": ProviderConfig(
@@ -180,7 +180,7 @@ def propose_patch(
 
         api_key: Explicit API key override.
         model: Model name. Defaults to ``"deepseek-chat"`` (automatically maps to
-            ``"llama-3.3-70b-versatile"`` when Groq is the active provider unless
+            ``"openai/gpt-oss-120b"`` when Groq is the active provider unless
             a custom model is specified).
         provider: Explicit provider override (``"groq"`` or ``"deepseek"``).
 
@@ -401,9 +401,9 @@ def _execute_chat_completion(
 ) -> Optional[str]:
     """Execute an OpenAI-compatible chat completion HTTP request."""
     models_to_try = [model]
-    # If using Groq and the default model llama-3.3-70b-versatile is decommissioned or unavailable,
+    # If using Groq and the default model is decommissioned or unavailable,
     # gracefully fall back to the top available open-weights models on Groq
-    if "groq.com" in endpoint and model == "llama-3.3-70b-versatile":
+    if "groq.com" in endpoint and model == (os.environ.get("SAFEDEP_GROQ_MODEL") or "openai/gpt-oss-120b"):
         for fallback_m in ("openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"):
             if fallback_m not in models_to_try:
                 models_to_try.append(fallback_m)
@@ -465,7 +465,7 @@ def _call_groq_sdk(
         return None
 
     models_to_try = [model]
-    if model == "llama-3.3-70b-versatile":
+    if model == (os.environ.get("SAFEDEP_GROQ_MODEL") or "openai/gpt-oss-120b"):
         for fallback_m in ("openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"):
             if fallback_m not in models_to_try:
                 models_to_try.append(fallback_m)
@@ -502,7 +502,7 @@ def _patch_with_groq(
     new_signature: Optional[str] = None,
     code_context: str = "",
     api_key: Optional[str] = None,
-    model: str = "llama-3.3-70b-versatile",
+    model: str = os.environ.get("SAFEDEP_GROQ_MODEL") or "openai/gpt-oss-120b",
     is_behavioral: bool = False,
     error_type: str = "AssertionError",
     error_message: str = "",

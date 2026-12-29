@@ -812,10 +812,12 @@ def _prepare_restored_functions(
                 llm_code = generate_function_with_llm(code, note, fn_name)
                 llm_ok = False
                 if llm_code:
-                    llm_ok, _ = validate_generated_function(llm_code, fn_name, expected_args)
+                    llm_ok, llm_reason = validate_generated_function(llm_code, fn_name, expected_args)
                     if llm_ok:
                         code = llm_code
                         source_label = "live AI"
+                    else:
+                        print(f"[INFO] Live AI output failed validation for '{fn_name}': {llm_reason}")
                 if not llm_ok and saved_answer is not None and Path(saved_answer).is_file():
                     saved_code = Path(saved_answer).read_text(encoding="utf-8")
                     ok, reason = validate_generated_function(saved_code, fn_name, expected_args)

@@ -234,7 +234,9 @@ def _validate_path(path_str: str, label: str) -> Path:
 def _check_api_key_notice() -> None:
     """Print an informative notice showing the active LLM provider or AST fallback."""
     if os.environ.get("GROQ_API_KEY"):
-        print("[INFO] GROQ_API_KEY detected. Using Groq LLM (llama-3.3-70b-versatile).\n")
+        from safedep.patcher import PROVIDERS
+        _groq_model = os.environ.get("SAFEDEP_GROQ_MODEL") or PROVIDERS["groq"].default_model
+        print(f"[INFO] GROQ_API_KEY detected. Using Groq LLM ({_groq_model}).\n")
     elif os.environ.get("DEEPSEEK_API_KEY"):
         print("[INFO] DEEPSEEK_API_KEY detected. Using DeepSeek LLM (deepseek-chat).\n")
     else:

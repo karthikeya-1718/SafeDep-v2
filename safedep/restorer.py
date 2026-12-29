@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import builtins
+import os
 import shutil
 from pathlib import Path
 from typing import Optional, Union
@@ -461,13 +462,16 @@ def generate_function_with_llm(
     api_key: Optional[str] = None,
 ) -> Optional[str]:
     """Ask the configured LLM (temperature=0) to rewrite func_name using old_source + release_note."""
-    from .patcher import get_active_provider
+    from .patcher import PROVIDERS, get_active_provider
 
     provider, key = get_active_provider(api_key)
     if not provider or not key:
+        print(f"[INFO] Live AI skipped for '{func_name}': no API key configured.")
         return None
 
     import json
+    import re
+    import urllib.error
     import urllib.request
 
     prompt = (
@@ -478,15 +482,16 @@ def generate_function_with_llm(
     )
     if provider == "groq":
         url = "https://api.groq.com/openai/v1/chat/completions"
-        model = "llama-3.3-70b-versatile"
+        model = os.environ.get("SAFEDEP_GROQ_MODEL") or PROVIDERS["groq"].default_model
     else:
         url = "https://api.deepseek.com/chat/completions"
-        model = "deepseek-chat"
+        model = PROVIDERS["deepseek"].default_model
 
     body = json.dumps(
         {
             "model": model,
             "temperature": 0,
+            "max_tokens": 1024,
             "messages": [{"role": "user", "content": prompt}],
         }
     ).encode("utf-8")
@@ -502,12 +507,18 @@ def generate_function_with_llm(
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-        content = data["choices"][0]["message"]["content"].strip()
+        content = data["choices"][0]["message"].get("content") or ""
+        # Strip reasoning <think>...</think> blocks if present
+        content = re.sub(r"<think>.*?</think>", "", content, flags=re.DOTALL).strip()
         if content.startswith("```"):
             lines = content.splitlines()
             content = "\n".join(lines[1:-1] if lines[-1].strip() == "```" else lines[1:]).strip()
         return content
-    except Exception:
+    except urllib.error.HTTPError as exc:
+        print(f"[INFO] Live AI failed for '{func_name}': HTTP {exc.code}")
+        return None
+    except Exception as exc:
+        print(f"[INFO] Live AI failed for '{func_name}': {type(exc).__name__}: {exc}")
         return None
 
 

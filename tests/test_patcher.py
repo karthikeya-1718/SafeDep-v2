@@ -240,7 +240,7 @@ class TestMultiProviderSupport(unittest.TestCase):
         self.assertEqual(res, "groq_fixed()")
         self.assertEqual(captured_req["url"], "https://api.groq.com/openai/v1/chat/completions")
         self.assertEqual(captured_req["auth"], "Bearer gsk_test123")
-        self.assertEqual(captured_req["model"], "llama-3.3-70b-versatile")
+        self.assertEqual(captured_req["model"], "openai/gpt-oss-120b")
 
     def test_groq_custom_model_option(self):
         """Groq respects custom models such as openai/gpt-oss-20b."""
