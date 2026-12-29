@@ -18,10 +18,9 @@ def _load_pkg(rel: str, name: str):
 def test_v2_1_1_signatures_and_behavior():
     sk = _load_pkg("shopkit_v2_1_1", "shopkit_v2_1_1_mod")
     assert sk.__version__ == "2.1.1"
-    assert not hasattr(sk, "format_invoice")
+    assert not hasattr(sk, "legacy_discount")
+    assert sk.format_invoice(50.0, "Alice") == "Invoice for Alice: $50.00"
     assert sk.set_notification_channel("sms") == "Notification channel set to sms"
-    assert sk.legacy_discount("SAVE10", 100.0) == 80.0
-    assert sk.legacy_discount("SAVE20", 100.0) == 80.0
 
 
 def test_calculate_total_matches_2_1_0():

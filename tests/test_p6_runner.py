@@ -36,7 +36,7 @@ def _make_fake_runner(fail_on: str | None = None):
             if health_idx == 3:
                 return SimpleNamespace(returncode=0, stdout="RESULT: HEALTHY\nTESTS: 15 passed, 0 failed", stderr="")
             if health_idx == 4:
-                return SimpleNamespace(returncode=1, stdout="ImportError: cannot import name 'format_invoice'", stderr="")
+                return SimpleNamespace(returncode=1, stdout="AttributeError: module 'shopkit' has no attribute 'legacy_discount'", stderr="")
             if health_idx == 5:
                 return SimpleNamespace(returncode=1, stdout="[STATUS] APPLICATION STARTUP OK\nTESTS: 14 passed, 1 failed", stderr="")
             if health_idx == 6:
@@ -57,7 +57,7 @@ def test_run_demo_full_pass_and_final_reset(tmp_path: Path):
 
     # SafeDep commands run with sys.executable and include --yes
     safedep_calls = [(c, cap) for c, cap in calls if "main.py" in " ".join(c)]
-    assert len(safedep_calls) == 3
+    assert len(safedep_calls) == 4
     for c, cap in safedep_calls:
         assert c[0] == sys.executable
         assert "--yes" in c
@@ -78,7 +78,7 @@ def test_run_demo_ask_omits_yes_and_does_not_capture(tmp_path: Path):
     rc = mod.run_demo(python_exe=target_py, work_dir=tmp_path / "work", ask=True, runner=runner)
     assert rc == 0
     safedep_calls = [(c, cap) for c, cap in calls if "main.py" in " ".join(c)]
-    assert len(safedep_calls) == 3
+    assert len(safedep_calls) == 4
     for c, cap in safedep_calls:
         assert "--yes" not in c
         assert cap is False

@@ -58,6 +58,7 @@ def run_demo(
     reset_script = str(REPO_ROOT / "demo" / "reset.py")
     health_script = str(REPO_ROOT / "demo" / "tools" / "health_check.py")
     main_script = str(REPO_ROOT / "main.py")
+    saved_ans = str(REPO_ROOT / "demo" / "saved_answers" / "legacy_discount.py")
 
     v1_pkg = str(REPO_ROOT / "demo" / "shopkit_v1" / "shopkit")
     v2_1_dir = str(REPO_ROOT / "demo" / "shopkit_v2_1")
@@ -104,29 +105,36 @@ def run_demo(
         if not _check_result("Act 1: health + tests pass after pre-repair", ok, r):
             return 1
 
-        # Act 2: install 2.1.1 -> health FAILS with format_invoice ImportError
+        # Act 2: pre-repair --skip-removed, install 2.1.1, routes OK and promo fails with AttributeError
+        r = run(
+            [sys.executable, main_script, "pre-repair", v2_1_pkg, v2_1_1_pkg, "--client", str(client_app), "--action", "apply_only", "--project-root", str(work), "--python", target_py, "--skip-removed"] + yes_args,
+            capture_sd,
+        )
+        if not _check_result("Act 2: pre-repair --skip-removed 2.1.0 -> 2.1.1", r.returncode == 0, r):
+            return 1
+
         r = run([target_py, "-m", "pip", "install", "--no-deps", "--no-build-isolation", v2_1_1_dir], True)
         if not _check_result("Act 2: install shopkit 2.1.1", r.returncode == 0, r):
             return 1
 
         r = run([sys.executable, health_script, "--python", target_py, "--project", str(work)], True)
         out = (r.stdout or "") + (r.stderr or "")
-        ok = r.returncode != 0 and "format_invoice" in out
-        if not _check_result("Act 2: health fails with format_invoice ImportError", ok, r):
+        ok = r.returncode != 0 and ("legacy_discount" in out or "AttributeError" in out)
+        if not _check_result("Act 2: health shows legacy_discount AttributeError", ok, r):
             return 1
 
-        # Act 2: pre-repair 2.1.0 -> 2.1.1
+        # Act 2: pre-repair --only-removed --saved-answer
         r = run(
-            [sys.executable, main_script, "pre-repair", v2_1_pkg, v2_1_1_pkg, "--client", str(client_app), "--action", "apply_only", "--project-root", str(work), "--python", target_py] + yes_args,
+            [sys.executable, main_script, "pre-repair", v2_1_pkg, v2_1_1_pkg, "--client", str(client_app), "--action", "apply_only", "--project-root", str(work), "--python", target_py, "--only-removed", "--saved-answer", saved_ans] + yes_args,
             capture_sd,
         )
-        if not _check_result("Act 2: pre-repair 2.1.0 -> 2.1.1", r.returncode == 0, r):
+        if not _check_result("Act 2: pre-repair --only-removed 2.1.0 -> 2.1.1", r.returncode == 0, r):
             return 1
 
         r = run([sys.executable, health_script, "--python", target_py, "--project", str(work), "--tests", str(tests_dir)], True)
         out = (r.stdout or "") + (r.stderr or "")
         ok = "STARTUP OK" in out and "1 failed" in out
-        if not _check_result("Act 2: startup OK and only promo test fails", ok, r):
+        if not _check_result("Act 2: startup OK and only SAVE10 test fails", ok, r):
             return 1
 
         # Act 3: post-repair -> all tests pass

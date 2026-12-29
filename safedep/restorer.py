@@ -231,3 +231,138 @@ def remap_call_to_restored(
         return None
     return f"{target_ref}{call_src[paren_idx:]}"
 
+
+_FORBIDDEN_CALLS = {"eval", "exec", "open", "compile", "__import__", "getattr", "setattr", "delattr", "globals", "locals", "vars"}
+
+
+def find_release_notes_mention(lib_path: Union[str, Path], func_name: str) -> Optional[str]:
+    """Return RELEASE_NOTES.md text if present and mentioning func_name."""
+    p = Path(lib_path)
+    candidates = [p / "RELEASE_NOTES.md", p.parent / "RELEASE_NOTES.md"] if p.is_dir() else [p.parent / "RELEASE_NOTES.md"]
+    for cand in candidates:
+        if cand.is_file():
+            try:
+                text = cand.read_text(encoding="utf-8")
+                if func_name in text:
+                    return text.strip()
+            except Exception:
+                continue
+    return None
+
+
+def validate_generated_function(
+    code: str,
+    func_name: str,
+    expected_args: list[str],
+    sample_calls: Optional[list[tuple]] = None,
+) -> tuple[bool, str]:
+    """Validate a generated/saved replacement function for safety, signature, and float return."""
+    try:
+        tree = ast.parse(code)
+    except SyntaxError as exc:
+        return False, f"SyntaxError: {exc}"
+
+    fn_nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef)]
+    if len(fn_nodes) != 1 or len(tree.body) != 1:
+        return False, "Must define exactly one top-level function"
+    fn = fn_nodes[0]
+    if fn.name != func_name:
+        return False, f"Expected function name '{func_name}', got '{fn.name}'"
+    actual_args = [a.arg for a in list(fn.args.posonlyargs) + list(fn.args.args)]
+    if actual_args != expected_args:
+        return False, f"Expected args {expected_args}, got {actual_args}"
+
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            return False, "Imports are not allowed"
+        if isinstance(node, ast.Attribute) and node.attr.startswith("__"):
+            return False, f"Dunder attribute '{node.attr}' is not allowed"
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in _FORBIDDEN_CALLS:
+            return False, f"Forbidden call '{node.func.id}'"
+
+    if not sample_calls:
+        # Derive default sample inputs from parameter annotations / names
+        ann_map: dict[str, object] = {}
+        for a in list(fn.args.posonlyargs) + list(fn.args.args):
+            ann = ast.unparse(a.annotation).lower() if a.annotation else ""
+            if "str" in ann or "code" in a.arg.lower() or "name" in a.arg.lower():
+                ann_map[a.arg] = "SAVE10"
+            else:
+                ann_map[a.arg] = 100.0
+        sample_calls = [tuple(ann_map[n] for n in expected_args)]
+
+    ns: dict[str, object] = {}
+    try:
+        exec(
+            compile(tree, "<safedep-validate>", "exec"),
+            {"__builtins__": {k: getattr(builtins, k) for k in ("round", "float", "int", "str", "dict", "list", "len", "sum", "min", "max", "abs")}},
+            ns,
+        )
+        func = ns[func_name]
+        for args in sample_calls:
+            val = func(*args)
+            if not isinstance(val, (int, float)) or isinstance(val, bool):
+                return False, f"Expected float/int return, got {type(val).__name__}"
+    except Exception as exc:
+        return False, f"Sample call failed: {exc}"
+
+    return True, "OK"
+
+
+def generate_function_with_llm(
+    old_source: str,
+    release_note: str,
+    func_name: str,
+    api_key: Optional[str] = None,
+) -> Optional[str]:
+    """Ask the configured LLM (temperature=0) to rewrite func_name using old_source + release_note."""
+    from .patcher import get_active_provider
+
+    provider, key = get_active_provider(api_key)
+    if not provider or not key:
+        return None
+
+    import json
+    import urllib.request
+
+    prompt = (
+        f"Rewrite the Python function `{func_name}` using ONLY Python builtins (no imports, no I/O).\n"
+        f"Output ONLY the function definition, no markdown fences.\n\n"
+        f"Old source:\n{old_source}\n\n"
+        f"Release note:\n{release_note}\n"
+    )
+    if provider == "groq":
+        url = "https://api.groq.com/openai/v1/chat/completions"
+        model = "llama-3.3-70b-versatile"
+    else:
+        url = "https://api.deepseek.com/chat/completions"
+        model = "deepseek-chat"
+
+    body = json.dumps(
+        {
+            "model": model,
+            "temperature": 0,
+            "messages": [{"role": "user", "content": prompt}],
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {key}",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        content = data["choices"][0]["message"]["content"].strip()
+        if content.startswith("```"):
+            lines = content.splitlines()
+            content = "\n".join(lines[1:-1] if lines[-1].strip() == "```" else lines[1:]).strip()
+        return content
+    except Exception:
+        return None
+
+

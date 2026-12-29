@@ -168,7 +168,7 @@ def test_demo_act2_v2_1_to_v2_1_1_restores_format_invoice(tmp_path: Path):
     rep1 = run_pre_install_repair(v1, v2_1, client_app, action="apply_only", library_name="shopkit", project_root=tmp_sf)
     assert rep1.applied_count == 9
 
-    # Act 2: 2.1.0 -> 2.1.1 with yes=True
+    # Act 2: 2.1.0 -> 2.1.1 with yes=True restores legacy_discount
     rep2 = run_pre_install_repair(
         v2_1,
         v2_1_1,
@@ -181,10 +181,9 @@ def test_demo_act2_v2_1_to_v2_1_1_restores_format_invoice(tmp_path: Path):
     assert rep2.applied_count == 2
     assert (client_app / "_safedep_restored.py").is_file()
     restored_src = (client_app / "_safedep_restored.py").read_text(encoding="utf-8")
-    assert "def format_invoice(" in restored_src
+    assert "def legacy_discount(" in restored_src
     order_src = (client_app / "services" / "order_service.py").read_text(encoding="utf-8")
-    assert "from shopkit import fetch_user_profile" in order_src
-    assert "format_invoice" in order_src
+    assert "from shopkit import fetch_user_profile, format_invoice" in order_src
     assert (tmp_sf / ".safedep" / "libs" / "shopkit" / "2.1.0" / "__init__.py").is_file()
     ast.parse(order_src)
 

@@ -39,7 +39,15 @@ from .call_graph import get_affected_call_sites
 from .environment import install_library
 from .patcher import propose_patch
 from .risk_ranker import rank_affected_call_sites
-from .restorer import archive_old_library, extract_self_contained_function, rewrite_from_import_bytes
+from .restorer import (
+    archive_old_library,
+    extract_self_contained_function,
+    find_release_notes_mention,
+    generate_function_with_llm,
+    get_function_params_and_body,
+    rewrite_from_import_bytes,
+    validate_generated_function,
+)
 from .snapshot import create_snapshot, restore_snapshot
 
 
@@ -762,6 +770,8 @@ def _prepare_restored_functions(
     client_path: Union[str, Path],
     library_name: Optional[str],
     yes: bool = False,
+    new_path: Optional[Union[str, Path]] = None,
+    saved_answer: Optional[Union[str, Path]] = None,
 ) -> None:
     """Offer to restore self-contained removed functions into <client>/_safedep_restored.py."""
     client_p = Path(client_path).resolve()
@@ -787,6 +797,28 @@ def _prepare_restored_functions(
         if code is None:
             print(f"[MANUAL] Removed function '{fn_name}' is not self-contained; keeping manual.")
             continue
+        # If the new package's release notes mention this removed function:
+        # 1) Try live LLM (temperature=0) -> validate
+        # 2) Else try --saved-answer -> validate -> print "saved answer"
+        if new_path is not None:
+            note = find_release_notes_mention(new_path, fn_name)
+            if note:
+                old_info = get_function_params_and_body(old_path, fn_name)
+                expected_args = old_info[0] if old_info else []
+                llm_code = generate_function_with_llm(code, note, fn_name)
+                llm_ok = False
+                if llm_code:
+                    llm_ok, _ = validate_generated_function(llm_code, fn_name, expected_args)
+                    if llm_ok:
+                        code = llm_code
+                if not llm_ok and saved_answer is not None and Path(saved_answer).is_file():
+                    saved_code = Path(saved_answer).read_text(encoding="utf-8")
+                    ok, reason = validate_generated_function(saved_code, fn_name, expected_args)
+                    if ok:
+                        print(f"[INFO] Using saved answer for '{fn_name}'")
+                        code = saved_code
+                    else:
+                        print(f"[WARNING] Saved answer for '{fn_name}' failed validation: {reason}")
         print(f"\n[RESTORE CANDIDATE] Removed function '{fn_name}' from old library:")
         print(code.rstrip())
         if yes:
@@ -836,6 +868,9 @@ def run_pre_install_repair(
     dry_run: bool = False,
     python: Optional[str] = None,
     yes: bool = False,
+    skip_removed: bool = False,
+    only_removed: bool = False,
+    saved_answer: Optional[Union[str, Path]] = None,
 ) -> PreInstallRepairReport:
     """Orchestrate the complete Pre-Install Repair workflow."""
     # 1. Run analysis and patch generation
@@ -939,7 +974,11 @@ def run_pre_install_repair(
     if chosen_action in ("apply_and_install", "1"):
         proj_root_for_lib = Path(project_root).resolve() if project_root else Path(report.project_root or client_path).resolve()
         archive_old_library(proj_root_for_lib, old_path, library_name or Path(old_path).resolve().name)
-        _prepare_restored_functions(report, old_path, client_path, library_name, yes=yes)
+        if only_removed:
+            report.patched_files = {}
+            report.unified_diffs = {}
+        if not skip_removed:
+            _prepare_restored_functions(report, old_path, client_path, library_name, yes=yes, new_path=new_path, saved_answer=saved_answer)
         print("\n[>>] Applying fixes to client codebase...")
         create_bak = False if project_root or getattr(report, "snapshot_id", None) else True
         applied = apply_fixes(report, create_backup=create_bak, project_root=project_root)
@@ -963,7 +1002,11 @@ def run_pre_install_repair(
     elif chosen_action in ("apply_only", "2"):
         proj_root_for_lib = Path(project_root).resolve() if project_root else Path(report.project_root or client_path).resolve()
         archive_old_library(proj_root_for_lib, old_path, library_name or Path(old_path).resolve().name)
-        _prepare_restored_functions(report, old_path, client_path, library_name, yes=yes)
+        if only_removed:
+            report.patched_files = {}
+            report.unified_diffs = {}
+        if not skip_removed:
+            _prepare_restored_functions(report, old_path, client_path, library_name, yes=yes, new_path=new_path, saved_answer=saved_answer)
         print("\n[>>] Applying fixes only (skipping library installation)...")
         # For CLI usage, create_backup=False as snapshots supersede .bak; for programmatic callers create_backup is controlled by argument
         create_bak = False if project_root or getattr(report, "snapshot_id", None) else True

@@ -25,13 +25,13 @@ def test_p1_versions_analysis(tmp_path: Path):
     assert sum(1 for s in sites_1 if s.get("callee_name") == "fetch_user_profile") == 6
     assert sum(1 for s in sites_1 if s.get("callee_name") == "execute_query") == 3
 
-    # 2.1.0 -> 2.1.1: 2 auto-fixable (set_notification_channel with no arg, legacy_discount), 1 removed (format_invoice)
+    # 2.1.0 -> 2.1.1: 2 auto-fixable (set_notification_channel with no arg, format_invoice), 1 removed (legacy_discount)
     diff_2 = get_breaking_changes(v2_1, v2_1_1)
-    assert any(r.get("name") == "format_invoice" for r in diff_2.get("removed_functions", []))
+    assert any(r.get("name") == "legacy_discount" for r in diff_2.get("removed_functions", []))
     sites_2 = get_affected_call_sites(app_copy, diff_2, library_name="shopkit")
     auto_2 = [s for s in sites_2 if not s.get("is_removal")]
     rem_2 = [s for s in sites_2 if s.get("is_removal")]
     assert len(auto_2) == 2
     assert len(rem_2) == 1
-    assert rem_2[0].get("callee_name") == "format_invoice"
+    assert rem_2[0].get("callee_name") == "legacy_discount"
     assert not any(s.get("callee_name") == "calculate_total" for s in sites_2)
