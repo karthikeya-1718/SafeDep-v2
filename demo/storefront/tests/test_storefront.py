@@ -132,3 +132,21 @@ def test_new_products_appear(client):
         response = client.get(f"/products?q={name}")
         assert response.status_code == 200
         assert name in response.get_data(as_text=True), f"{name} not found in search"
+
+
+@pytest.mark.behavioral
+def test_promo_code_save20(client):
+    """Verify SAVE20 gives 20% off 118.0 -> 94.40."""
+    client.post("/cart/add", data={"product_id": 1, "quantity": 1})
+    response = client.post("/cart/promo", data={"promo_code": "SAVE20"}, follow_redirects=True)
+    assert response.status_code == 200
+    assert "94.40" in response.get_data(as_text=True)
+
+
+@pytest.mark.behavioral
+def test_promo_code_half(client):
+    """Verify HALF gives 50% off 118.0 -> 59.00."""
+    client.post("/cart/add", data={"product_id": 1, "quantity": 1})
+    response = client.post("/cart/promo", data={"promo_code": "HALF"}, follow_redirects=True)
+    assert response.status_code == 200
+    assert "59.00" in response.get_data(as_text=True)

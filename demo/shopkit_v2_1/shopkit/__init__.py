@@ -1,40 +1,30 @@
-"""ShopKit E-Commerce Library - Version 2.1.0 (Demo Case 1: Syntactic Breaking Changes)
+"""ShopKit E-Commerce Library - Version 2.1.0
 
-In this version:
-- Syntactic / signature breaking changes are present:
-  1. fetch_user_profile requires 'auth_token'.
-  2. execute_query removed 'timeout' parameter.
-  3. format_invoice parameters reordered to (amount, customer_name).
-  4. set_notification_channel removed default value (channel is now required).
-- `legacy_discount` is KEPT (no removed function crash yet).
-- `calculate_total` is KEPT tax-inclusive (no behavioral bug yet).
+Changes vs 1.0.0:
+1. fetch_user_profile requires 'auth_token'.
+2. execute_query removed 'timeout' parameter.
+Everything else is identical to 1.0.0.
 """
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any
 
 __version__ = "2.1.0"
 
 
 def fetch_user_profile(user_id: int, auth_token: str) -> dict[str, Any]:
-    """Fetch profile information for an authenticated user.
-
-    Breaking change: Added required parameter 'auth_token'.
-    """
+    """Fetch profile information for an authenticated user."""
     return {
         "user_id": user_id,
         "name": f"User_{user_id}",
-        "status": "authenticated",
+        "status": "active",
         "email": f"user_{user_id}@example.com",
     }
 
 
 def execute_query(sql: str) -> list[dict[str, Any]]:
-    """Execute a read-only database query.
-
-    Breaking change: Removed 'timeout' parameter.
-    """
+    """Execute a read-only database query."""
     return [
         {
             "row_id": 1,
@@ -44,23 +34,17 @@ def execute_query(sql: str) -> list[dict[str, Any]]:
     ]
 
 
-def format_invoice(amount: float, customer_name: str) -> str:
-    """Format a customer invoice string.
-
-    Breaking change: Positional parameters reordered to (amount, customer_name).
-    """
+def format_invoice(customer_name: str, amount: float) -> str:
+    """Format a customer invoice string."""
     return f"Invoice for {customer_name}: ${amount:.2f}"
 
 
-def set_notification_channel(channel: str) -> str:
-    """Configure customer notification channel.
-
-    Breaking change: Default value removed; 'channel' parameter is now required.
-    """
+def set_notification_channel(channel: str = "email") -> str:
+    """Configure customer notification channel."""
     return f"Notification channel set to {channel}"
 
 
-def legacy_discount(code: str,amount: float) -> float:
+def legacy_discount(amount: float, code: str) -> float:
     """Apply promotional discount code to an amount using legacy calculation rules."""
     discount_rates: dict[str, float] = {
         "SAVE10": 0.10,
@@ -74,8 +58,8 @@ def legacy_discount(code: str,amount: float) -> float:
 def calculate_total(cart: list[dict[str, Any]]) -> float:
     """Calculate the grand total for a cart with tax-inclusive behavior (18% tax)."""
     subtotal = sum(float(item["price"]) * int(item["qty"]) for item in cart)
-    # v2.1.0 keeps tax-inclusive behavior
-    return round(subtotal * 1.18, 2)
+    tax_rate = 0.18
+    return round(subtotal * (1.0 + tax_rate), 2)
 
 
 __all__ = [
