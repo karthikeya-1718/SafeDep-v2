@@ -15,7 +15,7 @@ class _CallTracer:
         self.out_path = out_path
         self.current_calls: list[dict[str, Any]] = []
         self.failed_traces: dict[str, list[dict[str, Any]]] = {}
-        self._active_frames: dict[int, tuple[str, int, str]] = {}
+        self._active_frames: dict[int, tuple[str, int, str, str]] = {}
 
     def _is_client_file(self, filename: str) -> bool:
         if not filename or filename.startswith("<"):
@@ -37,16 +37,18 @@ class _CallTracer:
                     str(Path(caller_file).resolve()),
                     caller.f_lineno,
                     frame.f_code.co_name,
+                    str(Path(callee_file).resolve()) if callee_file and not callee_file.startswith("<") else "",
                 )
         elif event == "return":
             info = self._active_frames.pop(id(frame), None)
             if info is not None:
-                cfile, cline, callee = info
+                cfile, cline, callee, c_callee_file = info
                 self.current_calls.append(
                     {
                         "file_path": cfile,
                         "line_number": cline,
                         "callee_name": callee,
+                        "callee_file": c_callee_file,
                         "return_type": type(arg).__name__,
                     }
                 )

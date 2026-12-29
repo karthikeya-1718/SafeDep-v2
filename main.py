@@ -403,12 +403,14 @@ def handle_post_repair(args: argparse.Namespace) -> int:
     max_retries = getattr(args, "max_retries", 2)
     target_python = getattr(args, "python", None)
     debug_flag = getattr(args, "debug", False)
+    yes_flag = getattr(args, "yes", False)
 
     if is_demo_case_2:
         return _handle_post_repair_demo_case_2(test_p, client_p, max_retries, args)
 
     target_python = getattr(args, "python", None)
     debug_flag = getattr(args, "debug", False)
+    yes_flag = getattr(args, "yes", False)
 
     try:
         report = run_post_install_repair(
@@ -417,6 +419,7 @@ def handle_post_repair(args: argparse.Namespace) -> int:
             max_retries=max_retries,
             python=target_python,
             debug=debug_flag,
+            yes=yes_flag,
         )
     except Exception as exc:
         print(f"\n[ERROR] Post-install repair failed: {exc}", file=sys.stderr)
@@ -559,6 +562,7 @@ def _demo2_run_repair(
 
     target_python = getattr(args, "python", None)
     debug_flag = getattr(args, "debug", False)
+    yes_flag = getattr(args, "yes", False)
 
     try:
         report = run_post_install_repair(
@@ -567,6 +571,7 @@ def _demo2_run_repair(
             max_retries=max_retries,
             python=target_python,
             debug=debug_flag,
+            yes=yes_flag,
         )
     except Exception as exc:
         print(f"\n[ERROR] Post-install repair failed: {exc}", file=sys.stderr)
@@ -776,6 +781,7 @@ Examples:
     p_post.add_argument("--client", dest="client_path", default=None, help="Path to client project/file to pinpoint issues")
     p_post.add_argument("--max-retries", dest="max_retries", type=int, default=2, help="Maximum patch retries per failing issue (default: 2)")
     p_post.add_argument("--python", dest="python", default=None, help="Path to target python executable for running tests")
+    p_post.add_argument("--yes", "-y", action="store_true", help="Auto-approve restoring changed functions")
     p_post.add_argument("--debug", action="store_true", help="Print debug trace and ratio diagnostics")
     p_post.add_argument("--json", action="store_true", help="Output report in JSON format")
 

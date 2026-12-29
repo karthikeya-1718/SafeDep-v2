@@ -173,3 +173,61 @@ def rewrite_from_import_bytes(
             changed = True
 
     return b"".join(lines), changed
+
+
+def get_function_params_and_body(lib_path: Union[str, Path], func_name: str) -> Optional[tuple[list[str], str]]:
+    """Return (positional_or_keyword_param_names, ast_dump_of_body) for func_name in lib_path."""
+    p = Path(lib_path)
+    py_files = sorted(p.rglob("*.py")) if p.is_dir() else [p]
+    for f in py_files:
+        if not f.is_file():
+            continue
+        try:
+            tree = ast.parse(f.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        for node in tree.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == func_name:
+                params = [a.arg for a in list(node.args.posonlyargs) + list(node.args.args)]
+                body_dump = ast.dump(ast.Module(body=node.body, type_ignores=[]))
+                return params, body_dump
+    return None
+
+
+def remap_call_to_restored(
+    call_src: str,
+    target_ref: str,
+    old_params: list[str],
+    new_params: list[str],
+) -> Optional[str]:
+    """Redirect call_src to target_ref, matching positional args by parameter name when reordered."""
+    try:
+        expr = ast.parse(call_src.strip(), mode="eval").body
+    except SyntaxError:
+        return None
+    if not isinstance(expr, ast.Call):
+        return None
+
+    # If parameter order differs and call uses positional args, map by name using new_params
+    if old_params != new_params and expr.args:
+        if any(isinstance(a, ast.Starred) for a in expr.args):
+            return None
+        mapped: list[str] = []
+        for idx, arg in enumerate(expr.args):
+            if idx >= len(new_params):
+                return None
+            pname = new_params[idx]
+            mapped.append(f"{pname}={ast.unparse(arg)}")
+        for kw in expr.keywords:
+            if kw.arg is None:
+                mapped.append(f"**{ast.unparse(kw.value)}")
+            else:
+                mapped.append(f"{kw.arg}={ast.unparse(kw.value)}")
+        return f"{target_ref}({', '.join(mapped)})"
+
+    # Same order (or keyword-only): preserve argument source verbatim
+    paren_idx = call_src.find("(")
+    if paren_idx == -1:
+        return None
+    return f"{target_ref}{call_src[paren_idx:]}"
+

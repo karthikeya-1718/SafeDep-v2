@@ -32,6 +32,12 @@ from typing import Any, Optional, Union
 
 from .call_fixer import apply_span_edit
 from .patcher import propose_patch
+from .restorer import (
+    extract_self_contained_function,
+    get_function_params_and_body,
+    remap_call_to_restored,
+    rewrite_from_import_bytes,
+)
 from .snapshot import create_snapshot, restore_snapshot
 
 
@@ -682,6 +688,7 @@ def run_post_install_repair(
     extra_pytest_args: Optional[list[str]] = None,
     python: Optional[Union[str, Path]] = None,
     debug: bool = False,
+    yes: bool = False,
 ) -> PostInstallRepairReport:
     """Orchestrate the complete Post-Install Repair workflow.
 
@@ -746,11 +753,190 @@ def run_post_install_repair(
     combined_output = initial_res.stdout + "\n" + initial_res.stderr
     raw_issues = identify_test_failures(combined_output, client_path=client_path)
 
-    # Step 2b: Ratio-based deterministic repair using call_trace
+    # Step 2a: Restore changed library function from .safedep/libs/<name>/<old_version>/
     fixed_issues: list[PostInstallIssue] = []
     failed_issues: list[PostInstallIssue] = []
     patched_files: dict[str, str] = {}
     unified_diffs: dict[str, str] = {}
+
+    if client_path and trace_data:
+        client_res = Path(client_path).resolve()
+        client_dir = client_res if client_res.is_dir() else client_res.parent
+        proj_root = client_dir.parent if (client_dir / "__init__.py").is_file() else client_dir
+        libs_root = proj_root / ".safedep" / "libs"
+        restored_file = client_dir / "_safedep_restored.py"
+        restored_mod = f"{client_dir.name}._safedep_restored" if (client_dir / "__init__.py").is_file() else "_safedep_restored"
+        initial_failed_set = set(initial_res.failed_test_names)
+
+        if libs_root.is_dir():
+            seen_candidates: set[tuple[str, int, str]] = set()
+            for raw_iss in raw_issues:
+                for nodeid, calls in trace_data.items():
+                    if not (raw_iss.test_name in nodeid or nodeid.endswith("::" + raw_iss.test_name)):
+                        continue
+                    for c in calls:
+                        c_file = c.get("file_path", "")
+                        c_line = int(c.get("line_number", 0))
+                        callee = c.get("callee_name", "")
+                        callee_file = c.get("callee_file", "")
+                        if not callee or not callee_file:
+                            continue
+                        key = (c_file, c_line, callee)
+                        if key in seen_candidates:
+                            continue
+                        seen_candidates.add(key)
+
+                        cfp = Path(callee_file)
+                        lib_name = cfp.parent.name if cfp.name == "__init__.py" else cfp.stem
+                        lib_versions_dir = libs_root / lib_name
+                        if not lib_versions_dir.is_dir():
+                            continue
+                        versions = sorted([d for d in lib_versions_dir.iterdir() if d.is_dir()], key=lambda d: d.name)
+                        if not versions:
+                            continue
+                        old_lib_dir = versions[-1]
+                        old_info = get_function_params_and_body(old_lib_dir, callee)
+                        new_info = get_function_params_and_body(cfp, callee)
+                        if not old_info or not new_info:
+                            continue
+                        old_params, old_body = old_info
+                        new_params, new_body = new_info
+                        if old_body == new_body:
+                            continue
+
+                        old_code = extract_self_contained_function(old_lib_dir, callee)
+                        if old_code is None:
+                            continue
+
+                        print(f"\n[RESTORE CANDIDATE] Library function '{lib_name}.{callee}' changed body between archived and installed versions:")
+                        print(old_code.rstrip())
+                        if yes:
+                            approved = True
+                        else:
+                            try:
+                                ans = input(f"\nRestore old '{callee}' into {restored_file.name}? [y/N]: ").strip().lower()
+                                approved = ans in ("y", "yes")
+                            except (EOFError, KeyboardInterrupt, OSError):
+                                approved = False
+                        if not approved:
+                            print(f"[SKIPPED] Did not restore '{callee}'.")
+                            continue
+
+                        fpath = Path(c_file)
+                        if not fpath.is_file():
+                            continue
+                        span = _find_call_span_on_line(fpath, c_line, callee)
+                        if not span:
+                            continue
+                        s_line, s_col, e_line, e_col, call_src = span
+                        remapped = remap_call_to_restored(call_src, f"_safedep_restored.{callee}", old_params, new_params)
+                        if not remapped:
+                            continue
+
+                        orig_client_bytes = fpath.read_bytes()
+                        orig_restored_bytes = restored_file.read_bytes() if restored_file.is_file() else None
+                        snap_files = [fpath, restored_file]
+                        snap = create_snapshot(proj_root, snap_files, label="post-repair-restore")
+
+                        # Append to _safedep_restored.py without removing existing restored functions
+                        existing_restored = orig_restored_bytes.decode("utf-8") if orig_restored_bytes is not None else ""
+                        if f"def {callee}(" not in existing_restored:
+                            header = '"""Functions restored by SafeDep from the previous library version."""\n\n'
+                            base = existing_restored.rstrip() + "\n\n" if existing_restored.strip() else header
+                            new_restored_text = base + old_code.rstrip() + "\n"
+                            restored_file.write_bytes(new_restored_text.encode("utf-8"))
+
+                        # Redirect call and ensure `_safedep_restored` is imported in client file
+                        patched_bytes = apply_span_edit(orig_client_bytes, s_line, s_col, e_line, e_col, remapped.encode("utf-8"))
+                        eol = b"\r\n" if b"\r\n" in patched_bytes else b"\n"
+                        imp_line = f"from {client_dir.name} import _safedep_restored".encode("utf-8") if (client_dir / "__init__.py").is_file() else b"import _safedep_restored"
+                        if imp_line not in patched_bytes:
+                            insert_idx = 0
+                            try:
+                                _mod = ast.parse(patched_bytes.decode("utf-8"))
+                                for _node in _mod.body:
+                                    if (
+                                        isinstance(_node, ast.Expr)
+                                        and isinstance(_node.value, ast.Constant)
+                                        and isinstance(_node.value.value, str)
+                                        and _node is _mod.body[0]
+                                    ) or (
+                                        isinstance(_node, ast.ImportFrom)
+                                        and _node.module == "__future__"
+                                    ):
+                                        insert_idx = _node.end_lineno or _node.lineno
+                                    else:
+                                        break
+                            except SyntaxError:
+                                insert_idx = 0
+                            _lines = patched_bytes.splitlines(keepends=True)
+                            if insert_idx > 0 and insert_idx <= len(_lines):
+                                if not _lines[insert_idx - 1].endswith((b"\n", b"\r")):
+                                    _lines[insert_idx - 1] += eol
+                                _lines.insert(insert_idx, imp_line + eol)
+                                patched_bytes = b"".join(_lines)
+                            else:
+                                patched_bytes = imp_line + eol + patched_bytes
+
+                        try:
+                            ast.parse(patched_bytes.decode("utf-8"))
+                        except SyntaxError:
+                            restore_snapshot(proj_root, snap.snapshot_id)
+                            _invalidate_bytecode_cache(fpath)
+                            _invalidate_bytecode_cache(restored_file)
+                            continue
+
+                        fpath.write_bytes(patched_bytes)
+                        _invalidate_bytecode_cache(fpath)
+                        _invalidate_bytecode_cache(restored_file)
+
+                        verify_res = run_pytest(test_target, extra_args=extra_pytest_args, cwd=cwd, python=python)
+                        verify_failed_set = set(verify_res.failed_test_names)
+                        gate_ok = (
+                            not verify_res.has_collection_error
+                            and verify_res.returncode in (0, 1)
+                            and len(verify_failed_set) < len(initial_failed_set)
+                            and verify_failed_set.issubset(initial_failed_set)
+                        )
+                        if gate_ok:
+                            orig_text = orig_client_bytes.decode("utf-8", errors="replace")
+                            new_text = patched_bytes.decode("utf-8", errors="replace")
+                            diff = "\n".join(difflib.unified_diff(orig_text.splitlines(), new_text.splitlines(), fromfile=f"a/{fpath.name}", tofile=f"b/{fpath.name}", lineterm=""))
+                            patched_files[str(fpath)] = new_text
+                            unified_diffs[str(fpath)] = diff
+                            raw_iss.file_path = str(fpath)
+                            raw_iss.line_number = c_line
+                            raw_iss.call_expression = call_src
+                            raw_iss.proposed_fix = remapped
+                            raw_iss.fixed = True
+                            raw_iss.attempt_count = 1
+                            fixed_issues.append(raw_iss)
+                            initial_res = verify_res
+                            initial_failed_set = verify_failed_set
+                            raw_issues = [
+                                r for r in raw_issues
+                                if any(r.test_name == fn or fn.endswith("::" + r.test_name) or r.test_name.endswith("::" + fn) for fn in verify_failed_set)
+                            ]
+                            if verify_res.passed:
+                                return PostInstallRepairReport(
+                                    initial_tests_passed=False,
+                                    final_tests_passed=True,
+                                    total_issues_detected=len(fixed_issues),
+                                    fixed_count=len(fixed_issues),
+                                    failed_count=0,
+                                    fixed_issues=fixed_issues,
+                                    failed_issues=[],
+                                    patched_files=patched_files,
+                                    unified_diffs=unified_diffs,
+                                    test_output_before=initial_res.stdout,
+                                    test_output_after=verify_res.stdout,
+                                )
+                        else:
+                            restore_snapshot(proj_root, snap.snapshot_id)
+                            _invalidate_bytecode_cache(fpath)
+                            _invalidate_bytecode_cache(restored_file)
+
+    # Step 2b: Ratio-based deterministic repair using call_trace
 
     if client_path and trace_data:
         # Map (file_path, line_number, callee_name) -> list of (issue, expected, actual)
