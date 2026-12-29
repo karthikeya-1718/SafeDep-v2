@@ -35,6 +35,7 @@ from .patcher import propose_patch
 from .restorer import (
     extract_self_contained_function,
     get_function_params_and_body,
+    get_latest_from_dir,
     remap_call_to_restored,
     rewrite_from_import_bytes,
 )
@@ -774,6 +775,126 @@ def run_post_install_repair(
         initial_failed_set = set(initial_res.failed_test_names)
 
         if libs_root.is_dir():
+            # Step 2a-i: Check functions already written into <client>/_safedep_restored.py
+            if restored_file.is_file():
+                orig_restored_bytes = restored_file.read_bytes()
+                restored_text = orig_restored_bytes.decode("utf-8")
+                try:
+                    restored_tree = ast.parse(restored_text)
+                except SyntaxError:
+                    restored_tree = None
+                if restored_tree is not None:
+                    restored_fns = [
+                        n.name for n in restored_tree.body
+                        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    ]
+                    archived_dirs: list[Path] = []
+                    latest_manifest = get_latest_from_dir(proj_root)
+                    if latest_manifest is not None:
+                        _m_lib, _m_ver, _m_dir = latest_manifest
+                        if _m_dir.is_dir():
+                            archived_dirs.append(_m_dir)
+                        else:
+                            print(f"[WARNING] Archived source for FROM version '{_m_ver}' is missing at {_m_dir}; leaving unchanged.")
+                    else:
+                        print("[WARNING] No upgrade manifest found; cannot determine FROM version safely.")
+                    for r_fn in restored_fns:
+                        cur_info = get_function_params_and_body(restored_file, r_fn)
+                        if not cur_info:
+                            continue
+                        for old_lib_dir in archived_dirs:
+                            old_info = get_function_params_and_body(old_lib_dir, r_fn)
+                            if not old_info or old_info[1] == cur_info[1]:
+                                continue
+                            old_code = extract_self_contained_function(old_lib_dir, r_fn)
+                            if old_code is None:
+                                continue
+                            # Show diff and ask y/N
+                            new_restored_text = restored_text
+                            for node in reversed(restored_tree.body):
+                                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == r_fn:
+                                    r_lines = restored_text.splitlines(keepends=True)
+                                    s_idx = node.lineno - 1
+                                    e_idx = (node.end_lineno or node.lineno) - 1
+                                    r_lines[s_idx : e_idx + 1] = [old_code.rstrip() + "\n"]
+                                    new_restored_text = "".join(r_lines)
+                                    break
+                            diff = "\n".join(
+                                difflib.unified_diff(
+                                    restored_text.splitlines(),
+                                    new_restored_text.splitlines(),
+                                    fromfile=f"a/{restored_file.name}",
+                                    tofile=f"b/{restored_file.name}",
+                                    lineterm="",
+                                )
+                            )
+                            print(f"\n[RESTORE CANDIDATE] Restored function '{r_fn}' differs from archived old library:")
+                            print(diff)
+                            if yes:
+                                approved = True
+                            else:
+                                try:
+                                    ans = input(f"\nRestore archived '{r_fn}' in {restored_file.name}? [y/N]: ").strip().lower()
+                                    approved = ans in ("y", "yes")
+                                except (EOFError, KeyboardInterrupt, OSError):
+                                    approved = False
+                            if not approved:
+                                print(f"[SKIPPED] Did not restore '{r_fn}'.")
+                                break
+                            snap = create_snapshot(proj_root, [restored_file], label="post-repair-restored")
+                            restored_file.write_bytes(new_restored_text.encode("utf-8"))
+                            _invalidate_bytecode_cache(restored_file)
+                            verify_res = run_pytest(test_target, extra_args=extra_pytest_args, cwd=cwd, python=python)
+                            verify_failed_set = set(verify_res.failed_test_names)
+                            gate_ok = (
+                                not verify_res.has_collection_error
+                                and verify_res.returncode in (0, 1)
+                                and len(verify_failed_set) < len(initial_failed_set)
+                                and verify_failed_set.issubset(initial_failed_set)
+                            )
+                            if gate_ok:
+                                patched_files[str(restored_file)] = new_restored_text
+                                unified_diffs[str(restored_file)] = diff
+                                rep_iss = raw_issues[0] if raw_issues else PostInstallIssue(
+                                    test_name=r_fn,
+                                    file_path=str(restored_file),
+                                    line_number=1,
+                                    call_expression=r_fn,
+                                    error_type="AssertionError",
+                                    error_message="Restored from archive",
+                                    fixed=True,
+                                    attempt_count=1,
+                                )
+                                rep_iss.file_path = str(restored_file)
+                                rep_iss.fixed = True
+                                rep_iss.proposed_fix = f"restored {r_fn}"
+                                fixed_issues.append(rep_iss)
+                                initial_res = verify_res
+                                initial_failed_set = verify_failed_set
+                                raw_issues = [
+                                    r for r in raw_issues
+                                    if any(r.test_name == fn or fn.endswith("::" + r.test_name) or r.test_name.endswith("::" + fn) for fn in verify_failed_set)
+                                ]
+                                if verify_res.passed:
+                                    return PostInstallRepairReport(
+                                        initial_tests_passed=False,
+                                        final_tests_passed=True,
+                                        total_issues_detected=len(fixed_issues),
+                                        fixed_count=len(fixed_issues),
+                                        failed_count=0,
+                                        fixed_issues=fixed_issues,
+                                        failed_issues=[],
+                                        patched_files=patched_files,
+                                        unified_diffs=unified_diffs,
+                                        test_output_before=initial_res.stdout,
+                                        test_output_after=verify_res.stdout,
+                                    )
+                            else:
+                                restore_snapshot(proj_root, snap.snapshot_id)
+                                _invalidate_bytecode_cache(restored_file)
+                            break
+
+            # Step 2a-ii: Check traced non-client library calls
             seen_candidates: set[tuple[str, int, str]] = set()
             for raw_iss in raw_issues:
                 for nodeid, calls in trace_data.items():

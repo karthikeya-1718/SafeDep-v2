@@ -55,6 +55,60 @@ def archive_old_library(
     return dest
 
 
+def record_upgrade_manifest(
+    project_root: Union[str, Path],
+    library_name: str,
+    from_version: str,
+    to_version: str,
+) -> Path:
+    """Append an upgrade entry (from_version -> to_version) to .safedep/libs/manifest.json."""
+    import json
+
+    root = Path(project_root).resolve()
+    manifest_path = root / ".safedep" / "libs" / "manifest.json"
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    entries: list[dict[str, str]] = []
+    if manifest_path.is_file():
+        try:
+            data = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                entries = data
+        except Exception:
+            entries = []
+    entries.append(
+        {
+            "library": library_name,
+            "from_version": from_version,
+            "to_version": to_version,
+        }
+    )
+    manifest_path.write_text(json.dumps(entries, indent=2), encoding="utf-8")
+    return manifest_path
+
+
+def get_latest_from_dir(project_root: Union[str, Path]) -> Optional[tuple[str, str, Path]]:
+    """Return (library_name, from_version, archive_dir) for the latest manifest entry, or None."""
+    import json
+
+    root = Path(project_root).resolve()
+    manifest_path = root / ".safedep" / "libs" / "manifest.json"
+    if not manifest_path.is_file():
+        return None
+    try:
+        entries = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    if not isinstance(entries, list) or not entries:
+        return None
+    latest = entries[-1]
+    lib = latest.get("library", "")
+    from_ver = latest.get("from_version", "")
+    if not lib or not from_ver:
+        return None
+    arch_dir = root / ".safedep" / "libs" / lib / from_ver
+    return lib, from_ver, arch_dir
+
+
 def _collect_local_names(func_node: ast.FunctionDef | ast.AsyncFunctionDef) -> set[str]:
     names: set[str] = set()
     args = func_node.args
@@ -286,7 +340,7 @@ def validate_generated_function(
         for a in list(fn.args.posonlyargs) + list(fn.args.args):
             ann = ast.unparse(a.annotation).lower() if a.annotation else ""
             if "str" in ann or "code" in a.arg.lower() or "name" in a.arg.lower():
-                ann_map[a.arg] = "SAVE10"
+                ann_map[a.arg] = "SAMPLE"
             else:
                 ann_map[a.arg] = 100.0
         sample_calls = [tuple(ann_map[n] for n in expected_args)]

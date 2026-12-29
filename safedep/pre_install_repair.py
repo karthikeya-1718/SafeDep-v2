@@ -41,10 +41,12 @@ from .patcher import propose_patch
 from .risk_ranker import rank_affected_call_sites
 from .restorer import (
     archive_old_library,
+    detect_library_version,
     extract_self_contained_function,
     find_release_notes_mention,
     generate_function_with_llm,
     get_function_params_and_body,
+    record_upgrade_manifest,
     rewrite_from_import_bytes,
     validate_generated_function,
 )
@@ -973,7 +975,9 @@ def run_pre_install_repair(
 
     if chosen_action in ("apply_and_install", "1"):
         proj_root_for_lib = Path(project_root).resolve() if project_root else Path(report.project_root or client_path).resolve()
-        archive_old_library(proj_root_for_lib, old_path, library_name or Path(old_path).resolve().name)
+        lib_nm = library_name or Path(old_path).resolve().name
+        archive_old_library(proj_root_for_lib, old_path, lib_nm)
+        record_upgrade_manifest(proj_root_for_lib, lib_nm, detect_library_version(old_path), detect_library_version(new_path))
         if only_removed:
             report.patched_files = {}
             report.unified_diffs = {}
@@ -1001,7 +1005,9 @@ def run_pre_install_repair(
 
     elif chosen_action in ("apply_only", "2"):
         proj_root_for_lib = Path(project_root).resolve() if project_root else Path(report.project_root or client_path).resolve()
-        archive_old_library(proj_root_for_lib, old_path, library_name or Path(old_path).resolve().name)
+        lib_nm = library_name or Path(old_path).resolve().name
+        archive_old_library(proj_root_for_lib, old_path, lib_nm)
+        record_upgrade_manifest(proj_root_for_lib, lib_nm, detect_library_version(old_path), detect_library_version(new_path))
         if only_removed:
             report.patched_files = {}
             report.unified_diffs = {}

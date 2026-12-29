@@ -133,3 +133,230 @@ def test_generate_function_with_llm_fake_client(monkeypatch):
     req = mock_open.call_args[0][0]
     sent = json.loads(req.data.decode("utf-8"))
     assert sent["temperature"] == 0
+
+
+def test_llm_invalid_falls_back_to_saved_answer(tmp_path: Path, monkeypatch, capsys):
+    from unittest.mock import patch
+
+    old_lib = _make_lib(
+        tmp_path / "old",
+        "mylib",
+        "1.0.0",
+        "def drop_fn(amount: float, code: str) -> float:\n    return round(amount * 0.9, 2)\n",
+    )
+    new_lib = _make_lib(
+        tmp_path / "new",
+        "mylib",
+        "2.0.0",
+        "",
+        release_notes="drop_fn removed; rate is now 20%.\n",
+    )
+    saved = tmp_path / "saved.py"
+    saved.write_text("def drop_fn(amount: float, code: str) -> float:\n    return round(amount * 0.8, 2)\n", encoding="utf-8")
+    proj = tmp_path / "proj"
+    client = proj / "app"
+    client.mkdir(parents=True)
+    (client / "__init__.py").write_text("", encoding="utf-8")
+    (client / "svc.py").write_text("from mylib import drop_fn\n\ndef run(a, c):\n    return drop_fn(a, c)\n", encoding="utf-8")
+
+    with patch("safedep.pre_install_repair.generate_function_with_llm", return_value="import os\ndef drop_fn(amount, code):\n    return 0.0\n"):
+        run_pre_install_repair(
+            old_path=old_lib,
+            new_path=new_lib,
+            client_path=client,
+            action="apply_only",
+            library_name="mylib",
+            project_root=proj,
+            yes=True,
+            only_removed=True,
+            saved_answer=saved,
+        )
+    out = capsys.readouterr().out
+    assert "saved answer" in out.lower()
+    assert "0.8" in (client / "_safedep_restored.py").read_text(encoding="utf-8")
+
+
+def test_post_repair_restores_changed_function_in_restored_module(tmp_path: Path, monkeypatch):
+    import io
+    import os
+    from safedep.post_install_repair import run_post_install_repair
+
+    def _build(case_dir: Path, old_rate: float, test_expect: float):
+        proj = case_dir / "proj"
+        arch = proj / ".safedep" / "libs" / "mylib" / "1.0.0"
+        arch.mkdir(parents=True)
+        (arch / "__init__.py").write_text(
+            f'__version__ = "1.0.0"\n'
+            f"def disc(amount: float, code: str) -> float:\n"
+            f"    rates = {{'A': {old_rate}, 'B': 0.20}}\n"
+            f"    return round(amount * (1.0 - rates.get(code, 0.05)), 2)\n",
+            encoding="utf-8",
+        )
+        from safedep.restorer import record_upgrade_manifest
+        record_upgrade_manifest(proj, "mylib", "1.0.0", "2.0.0")
+        client = proj / "app"
+        client.mkdir(parents=True)
+        (client / "__init__.py").write_text("", encoding="utf-8")
+        restored = client / "_safedep_restored.py"
+        restored.write_bytes(
+            (
+                "def disc(amount: float, code: str) -> float:\n"
+                "    rates = {'A': 0.20, 'B': 0.20}\n"
+                "    return round(amount * (1.0 - rates.get(code, 0.05)), 2)\n"
+            ).encode("utf-8")
+        )
+        (client / "svc.py").write_text(
+            "from app._safedep_restored import disc\n\ndef apply_d(a, c):\n    return disc(a, c)\n",
+            encoding="utf-8",
+        )
+        tf = proj / "test_d.py"
+        tf.write_text(
+            "from app.svc import apply_d\n\n"
+            f"def test_a():\n    assert apply_d(100.0, 'A') == {test_expect}\n\n"
+            "def test_b():\n    assert apply_d(100.0, 'B') == 80.0\n",
+            encoding="utf-8",
+        )
+        return proj, client, restored, tf
+
+    # y restores and preserves rate B
+    proj, client, restored, tf = _build(tmp_path / "yes", 0.10, 90.0)
+    monkeypatch.setenv("PYTHONPATH", str(proj))
+    rep = run_post_install_repair(test_target=tf, client_path=client, cwd=proj, yes=True)
+    assert rep.final_tests_passed is True
+    assert "0.1" in restored.read_text(encoding="utf-8")
+
+    # N changes nothing
+    proj_n, client_n, restored_n, tf_n = _build(tmp_path / "no", 0.10, 90.0)
+    orig_n = restored_n.read_bytes()
+    monkeypatch.setenv("PYTHONPATH", str(proj_n))
+    monkeypatch.setattr("sys.stdin", io.StringIO(""))
+    run_post_install_repair(test_target=tf_n, client_path=client_n, cwd=proj_n, yes=False)
+    assert restored_n.read_bytes() == orig_n
+
+    # No improvement reverts
+    proj_r, client_r, restored_r, tf_r = _build(tmp_path / "rev", 0.30, 90.0)
+    orig_r = restored_r.read_bytes()
+    monkeypatch.setenv("PYTHONPATH", str(proj_r))
+    run_post_install_repair(test_target=tf_r, client_path=client_r, cwd=proj_r, yes=True)
+    assert restored_r.read_bytes() == orig_r
+
+
+def test_post_repair_uses_manifest_from_version_not_sort_order(tmp_path: Path, monkeypatch):
+    """With two archived versions (1.0.0 and 9.9.9), manifest FROM=1.0.0 is restored, not 9.9.9."""
+    from safedep.post_install_repair import run_post_install_repair
+    from safedep.restorer import record_upgrade_manifest
+
+    proj = tmp_path / "proj"
+    arch_1 = proj / ".safedep" / "libs" / "mylib" / "1.0.0"
+    arch_9 = proj / ".safedep" / "libs" / "mylib" / "9.9.9"
+    arch_1.mkdir(parents=True)
+    arch_9.mkdir(parents=True)
+    (arch_1 / "__init__.py").write_text(
+        '__version__ = "1.0.0"\n'
+        "def disc(amount: float, code: str) -> float:\n"
+        "    return round(amount * 0.90, 2)\n",
+        encoding="utf-8",
+    )
+    (arch_9 / "__init__.py").write_text(
+        '__version__ = "9.9.9"\n'
+        "def disc(code: str, amount: float) -> float:\n"
+        "    return round(amount * 0.50, 2)\n",
+        encoding="utf-8",
+    )
+    record_upgrade_manifest(proj, "mylib", "1.0.0", "2.0.0")
+
+    client = proj / "app"
+    client.mkdir(parents=True)
+    (client / "__init__.py").write_text("", encoding="utf-8")
+    restored = client / "_safedep_restored.py"
+    restored.write_text(
+        "def disc(amount: float, code: str) -> float:\n"
+        "    return round(amount * 0.80, 2)\n",
+        encoding="utf-8",
+    )
+    (client / "svc.py").write_text(
+        "from app._safedep_restored import disc\n\ndef apply_d(a, c):\n    return disc(a, c)\n",
+        encoding="utf-8",
+    )
+    tf = proj / "test_d.py"
+    tf.write_text(
+        "from app.svc import apply_d\n\ndef test_a():\n    assert apply_d(100.0, 'A') == 90.0\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("PYTHONPATH", str(proj))
+    rep = run_post_install_repair(test_target=tf, client_path=client, cwd=proj, yes=True)
+    assert rep.final_tests_passed is True
+    assert "0.90" in restored.read_text(encoding="utf-8")
+    assert "0.50" not in restored.read_text(encoding="utf-8")
+
+
+def test_cli_pre_repair_and_post_repair_with_fakes(tmp_path: Path):
+    """CLI main.py runs pre-repair (--skip-removed, --only-removed --saved-answer) and post-repair."""
+    import os
+    import subprocess
+    import sys
+
+    old_lib = _make_lib(
+        tmp_path / "old",
+        "mylib",
+        "1.0.0",
+        "def sig_fn(a: int, b: int) -> int:\n    return a + b\n\n"
+        "def drop_fn(amount: float, code: str) -> float:\n    return round(amount * 0.90, 2)\n",
+    )
+    new_lib = _make_lib(
+        tmp_path / "new",
+        "mylib",
+        "2.0.0",
+        "def sig_fn(b: int, a: int) -> int:\n    return a + b\n",
+        release_notes="drop_fn removed; rate is now 20%.\n",
+    )
+    saved = tmp_path / "saved_drop.py"
+    saved.write_text(
+        "def drop_fn(amount: float, code: str) -> float:\n    return round(amount * 0.80, 2)\n",
+        encoding="utf-8",
+    )
+    proj = tmp_path / "proj"
+    client = proj / "app"
+    client.mkdir(parents=True)
+    (client / "__init__.py").write_text("", encoding="utf-8")
+    svc = client / "svc.py"
+    svc.write_text(
+        "import mylib\nfrom mylib import sig_fn\n\n"
+        "def run_sig(a, b):\n    return sig_fn(a, b)\n\n"
+        "def run_drop(amount, code):\n    return mylib.drop_fn(amount, code)\n",
+        encoding="utf-8",
+    )
+    tf = proj / "test_cli.py"
+    tf.write_text(
+        "from app.svc import run_drop\n\ndef test_d():\n    assert run_drop(100.0, 'A') == 90.0\n",
+        encoding="utf-8",
+    )
+
+    repo_root = Path(__file__).resolve().parent.parent
+    env = os.environ.copy()
+    env["SAFEDEP_NO_DOTENV"] = "1"
+    env.pop("GROQ_API_KEY", None)
+    env.pop("DEEPSEEK_API_KEY", None)
+    env["PYTHONPATH"] = os.pathsep.join([str(proj), str(tmp_path / "new")])
+
+    # 1) pre-repair --skip-removed
+    r1 = subprocess.run(
+        [sys.executable, str(repo_root / "main.py"), "pre-repair", str(old_lib), str(new_lib),
+         "--client", str(client), "--project-root", str(proj), "--action", "apply_only", "--skip-removed", "--yes"],
+        env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+    )
+    assert r1.returncode == 0, r1.stderr
+    assert "sig_fn(b, a)" in svc.read_text(encoding="utf-8")
+    assert not (client / "_safedep_restored.py").exists()
+
+    # 2) pre-repair --only-removed --saved-answer
+    r2 = subprocess.run(
+        [sys.executable, str(repo_root / "main.py"), "pre-repair", str(old_lib), str(new_lib),
+         "--client", str(client), "--project-root", str(proj), "--action", "apply_only",
+         "--only-removed", "--saved-answer", str(saved), "--yes"],
+        env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+    )
+    assert r2.returncode == 0, r2.stderr
+    assert "saved answer" in (r2.stdout or "").lower()
+    assert (client / "_safedep_restored.py").is_file()
+    assert "0.80" in (client / "_safedep_restored.py").read_text(encoding="utf-8")

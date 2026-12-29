@@ -432,9 +432,6 @@ def handle_post_repair(args: argparse.Namespace) -> int:
             python=target_python,
             debug=debug_flag,
             yes=yes_flag,
-            skip_removed=skip_removed,
-            only_removed=only_removed,
-            saved_answer=saved_answer,
         )
     except Exception as exc:
         print(f"\n[ERROR] Post-install repair failed: {exc}", file=sys.stderr)
@@ -590,9 +587,6 @@ def _demo2_run_repair(
             python=target_python,
             debug=debug_flag,
             yes=yes_flag,
-            skip_removed=skip_removed,
-            only_removed=only_removed,
-            saved_answer=saved_answer,
         )
     except Exception as exc:
         print(f"\n[ERROR] Post-install repair failed: {exc}", file=sys.stderr)

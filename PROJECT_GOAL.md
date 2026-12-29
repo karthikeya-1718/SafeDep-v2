@@ -76,37 +76,8 @@ Act 1: stop server, install 2.1.0, start: TypeError (timeout). Run SafeDep
 
 &#x20; harmless execute\_query calls untouched. Store runs, same prices.
 
-Act 2: install 2.1.1, start: fails (format\_invoice import). Run SafeDep
-
-&#x20; (2.1.0 -> 2.1.1). Expect 2 auto-fixes (channel argument; legacy\_discount
-
-&#x20; arguments passed by keyword), 1 harmless set\_notification\_channel call
-
-&#x20; untouched, 1 removed function. For format\_invoice show the proposed code and
-
-&#x20; ask y/N. On y: copy it from the OLD library source into the client (module
-
-&#x20; <client>/\_safedep\_restored.py), change only the import line. On n: change
-
-&#x20; nothing. Store runs, orders show the invoice line.
-
-Act 3 (continues): add backpack, apply SAVE10 -> 94.40 (wrong, should be
-
-&#x20; 106.20). Run SafeDep post-repair: trace failing test -> client call ->
-
-&#x20; legacy\_discount; its body differs between 2.1.0 and 2.1.1; propose restoring
-
-&#x20; the 2.1.0 function in \_safedep\_restored.py and pointing the call at it; ask
-
-&#x20; y/N; apply; run tests; revert if tests do not improve. Restart: SAVE10
-
-&#x20; 106.20, all tests pass.
-
-&#x20; The ratio rule (x1.125) may run only as a last-resort fallback AFTER restore;
-
-&#x20; it would break SAVE20/HALF, so the test gate must reject it.
-
-
+Act 2: install 2.1.1 after pre-repair --skip-removed (format_invoice reordered, set_notification_channel default removed). legacy_discount is removed with a release note (SAVE10 is now 20%). Pre-repair --only-removed asks the AI (temperature 0) to write the replacement from old source + release note (falling back to a validated --saved-answer labelled saved answer); if there is no release note, it copies the old code. Ask y/N, validate safety/signature/float return, and write <client>/_safedep_restored.py.
+Act 3 (continues): SAVE10 gives 94.40 (wrong, should be 106.20). Run post-repair: compare the written function in _safedep_restored.py with the archived 2.1.0 source, show diff, ask y/N, replace and gate on pytest (revert if tests do not improve). Ratio rule is not used when old source is available.
 
 === SAFEDEP BEHAVIOR REQUIRED ===
 
