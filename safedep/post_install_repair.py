@@ -176,6 +176,7 @@ def run_pytest(
 
     # Avoid writing/loading stale bytecode between rapid source rewrites
     exec_env["PYTHONDONTWRITEBYTECODE"] = "1"
+    exec_env["PYTHONIOENCODING"] = "utf-8"
 
     # Make sure target parent and work_dir are in PYTHONPATH
     search_dirs = [str(work_dir.resolve())]
@@ -193,12 +194,14 @@ def run_pytest(
             cmd,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             cwd=str(work_dir),
             env=exec_env,
             check=False,
         )
-        stdout = proc.stdout
-        stderr = proc.stderr
+        stdout = proc.stdout or ""
+        stderr = proc.stderr or ""
         returncode = proc.returncode
     except Exception as exc:
         # If pytest fails to execute directly, fallback to unittest discover
@@ -208,12 +211,14 @@ def run_pytest(
                 unit_cmd,
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 cwd=str(work_dir),
                 env=exec_env,
                 check=False,
             )
-            stdout = proc.stdout
-            stderr = proc.stderr
+            stdout = proc.stdout or ""
+            stderr = proc.stderr or ""
             returncode = proc.returncode
         except Exception as inner_exc:
             return TestSuiteResult(

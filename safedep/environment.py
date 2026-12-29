@@ -6,6 +6,7 @@ and upgrade guarding without altering runtime client projects unexpectedly.
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -160,10 +161,12 @@ def installed_version(python: Union[str, Path], dist_name: str) -> Optional[str]
         "-c",
         f"import importlib.metadata as m; print(m.version({dist_name!r}))",
     ]
+    env = os.environ.copy()
+    env["PYTHONIOENCODING"] = "utf-8"
     try:
-        res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, check=False)
         if res.returncode == 0:
-            ver = res.stdout.strip()
+            ver = (res.stdout or "").strip()
             return ver if ver else None
         return None
     except Exception:
@@ -182,13 +185,15 @@ def install_library(python: Union[str, Path], project_dir: Union[str, Path]) -> 
     """
     proj_path = Path(project_dir).resolve()
 
+    env = os.environ.copy()
+    env["PYTHONIOENCODING"] = "utf-8"
     # 1. First attempt: standard pip install with build isolation
     cmd_standard = [str(python), "-m", "pip", "install", str(proj_path)]
-    res = subprocess.run(cmd_standard, capture_output=True, text=True, check=False)
+    res = subprocess.run(cmd_standard, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, check=False)
 
     if res.returncode == 0:
-        stdout_lines = res.stdout.strip().splitlines()
-        stderr_lines = res.stderr.strip().splitlines()
+        stdout_lines = (res.stdout or "").strip().splitlines()
+        stderr_lines = (res.stderr or "").strip().splitlines()
         return InstallResult(
             success=True,
             stdout_tail="\n".join(stdout_lines[-10:]) if stdout_lines else "",
@@ -198,10 +203,10 @@ def install_library(python: Union[str, Path], project_dir: Union[str, Path]) -> 
 
     # 2. Second attempt: retry with --no-build-isolation as fallback for offline or restricted environments
     cmd_fallback = [str(python), "-m", "pip", "install", str(proj_path), "--no-build-isolation"]
-    res_fallback = subprocess.run(cmd_fallback, capture_output=True, text=True, check=False)
+    res_fallback = subprocess.run(cmd_fallback, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, check=False)
 
-    stdout_lines = res_fallback.stdout.strip().splitlines()
-    stderr_lines = res_fallback.stderr.strip().splitlines()
+    stdout_lines = (res_fallback.stdout or "").strip().splitlines()
+    stderr_lines = (res_fallback.stderr or "").strip().splitlines()
     last_stdout_tail = "\n".join(stdout_lines[-10:]) if stdout_lines else ""
     last_stderr_tail = "\n".join(stderr_lines[-10:]) if stderr_lines else ""
 

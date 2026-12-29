@@ -1,147 +1,161 @@
-"""Interactive / Automated Demonstration Script for Phase 3 Environment Safety.
-
-Demonstrates:
-  Step 1: ShopKit v1 installed -> Storefront is healthy
-  Step 2: UpgradeGuard installs ShopKit v2 -> Storefront breaks with 'timeout' error
-  Step 3: UpgradeGuard rolls back to ShopKit v1 -> Storefront is restored and healthy
+"""Automated 3-Act SafeDep Demo Runner.
 
 Usage:
-  python demo/run_demo.py --python <PATH> --steps 1-3 [--auto]
+    python demo/run_demo.py --python PATH [--work PATH] [--ask]
 """
 
 from __future__ import annotations
 
 import argparse
+import os
+import subprocess
 import sys
 from pathlib import Path
+from typing import Any, Callable, Optional
 
-# Add repo root to sys.path so safedep can be imported
-repo_root = Path(__file__).resolve().parent.parent
-if str(repo_root) not in sys.path:
-    sys.path.insert(0, str(repo_root))
-
-from safedep.environment import (
-    UpgradeGuard,
-    install_library,
-    installed_version,
-    resolve_library_source,
-)
-from demo.tools.health_check import run_health_check
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
-def prompt_step(step_num: int, title: str, auto: bool) -> None:
-    """Print step header and optionally pause."""
-    sep = "=" * 70
-    print(f"\n{sep}")
-    print(f"STEP {step_num}: {title}")
-    print(f"{sep}")
-    if not auto:
-        input("Press Enter to continue...")
+def _default_runner(cmd: list[str], capture: bool = True) -> Any:
+    env = os.environ.copy()
+    env["PYTHONIOENCODING"] = "utf-8"
+    if capture:
+        return subprocess.run(
+            cmd,
+            cwd=str(REPO_ROOT),
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+    return subprocess.run(cmd, cwd=str(REPO_ROOT), env=env, check=False)
+
+
+def _check_result(label: str, ok: bool, res: Any) -> bool:
+    status = "PASS" if ok else "FAIL"
+    print(f"[{status}] {label}")
+    if not ok:
+        out = (getattr(res, "stdout", "") or "") + "\n" + (getattr(res, "stderr", "") or "")
+        if out.strip():
+            print(out.strip())
+    return ok
+
+
+def run_demo(
+    python_exe: str,
+    *,
+    work_dir: Optional[Path | str] = None,
+    ask: bool = False,
+    runner: Optional[Callable] = None,
+) -> int:
+    run = runner or _default_runner
+    target_py = str(python_exe)
+    work = Path(work_dir) if work_dir is not None else (REPO_ROOT.parent / "demo_work")
+    client_app = work / "app"
+    tests_dir = work / "tests"
+    reset_script = str(REPO_ROOT / "demo" / "reset.py")
+    health_script = str(REPO_ROOT / "demo" / "tools" / "health_check.py")
+    main_script = str(REPO_ROOT / "main.py")
+
+    v1_pkg = str(REPO_ROOT / "demo" / "shopkit_v1" / "shopkit")
+    v2_1_dir = str(REPO_ROOT / "demo" / "shopkit_v2_1")
+    v2_1_pkg = str(REPO_ROOT / "demo" / "shopkit_v2_1" / "shopkit")
+    v2_1_1_dir = str(REPO_ROOT / "demo" / "shopkit_v2_1_1")
+    v2_1_1_pkg = str(REPO_ROOT / "demo" / "shopkit_v2_1_1" / "shopkit")
+
+    yes_args = [] if ask else ["--yes"]
+    capture_sd = not ask
+
+    try:
+        # Start: reset.py --version 1.0.0 --copy-to WORK
+        r = run([sys.executable, reset_script, "--python", target_py, "--version", "1.0.0", "--copy-to", str(work)], True)
+        if not _check_result("Start: reset to 1.0.0 and copy storefront", r.returncode == 0, r):
+            return 1
+
+        # Start check: health + tests pass
+        r = run([sys.executable, health_script, "--python", target_py, "--project", str(work), "--tests", str(tests_dir)], True)
+        ok = r.returncode == 0 and "HEALTHY" in (r.stdout or "")
+        if not _check_result("Start check: health + tests pass on 1.0.0", ok, r):
+            return 1
+
+        # Act 1: install 2.1.0 -> health FAILS with timeout error
+        r = run([target_py, "-m", "pip", "install", "--no-deps", "--no-build-isolation", v2_1_dir], True)
+        if not _check_result("Act 1: install shopkit 2.1.0", r.returncode == 0, r):
+            return 1
+
+        r = run([sys.executable, health_script, "--python", target_py, "--project", str(work)], True)
+        out = (r.stdout or "") + (r.stderr or "")
+        ok = r.returncode != 0 and "timeout" in out.lower()
+        if not _check_result("Act 1: health fails with timeout error", ok, r):
+            return 1
+
+        # Act 1: pre-repair 1.0.0 -> 2.1.0
+        r = run(
+            [sys.executable, main_script, "pre-repair", v1_pkg, v2_1_pkg, "--client", str(client_app), "--action", "apply_only", "--project-root", str(work), "--python", target_py] + yes_args,
+            capture_sd,
+        )
+        if not _check_result("Act 1: pre-repair 1.0.0 -> 2.1.0", r.returncode == 0, r):
+            return 1
+
+        r = run([sys.executable, health_script, "--python", target_py, "--project", str(work), "--tests", str(tests_dir)], True)
+        ok = r.returncode == 0 and "HEALTHY" in (r.stdout or "")
+        if not _check_result("Act 1: health + tests pass after pre-repair", ok, r):
+            return 1
+
+        # Act 2: install 2.1.1 -> health FAILS with format_invoice ImportError
+        r = run([target_py, "-m", "pip", "install", "--no-deps", "--no-build-isolation", v2_1_1_dir], True)
+        if not _check_result("Act 2: install shopkit 2.1.1", r.returncode == 0, r):
+            return 1
+
+        r = run([sys.executable, health_script, "--python", target_py, "--project", str(work)], True)
+        out = (r.stdout or "") + (r.stderr or "")
+        ok = r.returncode != 0 and "format_invoice" in out
+        if not _check_result("Act 2: health fails with format_invoice ImportError", ok, r):
+            return 1
+
+        # Act 2: pre-repair 2.1.0 -> 2.1.1
+        r = run(
+            [sys.executable, main_script, "pre-repair", v2_1_pkg, v2_1_1_pkg, "--client", str(client_app), "--action", "apply_only", "--project-root", str(work), "--python", target_py] + yes_args,
+            capture_sd,
+        )
+        if not _check_result("Act 2: pre-repair 2.1.0 -> 2.1.1", r.returncode == 0, r):
+            return 1
+
+        r = run([sys.executable, health_script, "--python", target_py, "--project", str(work), "--tests", str(tests_dir)], True)
+        out = (r.stdout or "") + (r.stderr or "")
+        ok = "STARTUP OK" in out and "1 failed" in out
+        if not _check_result("Act 2: startup OK and only promo test fails", ok, r):
+            return 1
+
+        # Act 3: post-repair -> all tests pass
+        r = run(
+            [sys.executable, main_script, "post-repair", "--test-target", str(tests_dir / "test_storefront.py"), "--client", str(client_app), "--python", target_py] + yes_args,
+            capture_sd,
+        )
+        if not _check_result("Act 3: post-repair", r.returncode == 0, r):
+            return 1
+
+        r = run([sys.executable, health_script, "--python", target_py, "--project", str(work), "--tests", str(tests_dir)], True)
+        ok = r.returncode == 0 and "HEALTHY" in (r.stdout or "")
+        if not _check_result("Act 3: health + all tests pass", ok, r):
+            return 1
+
+        return 0
+    finally:
+        # Always reset the target venv back to 1.0.0
+        run([sys.executable, reset_script, "--python", target_py, "--version", "1.0.0"], True)
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run Phase 3 Environment Safety Demo")
-    parser.add_argument("--python", required=True, help="Path to target environment python executable")
-    parser.add_argument("--steps", default="1-3", help="Steps to execute (e.g. 1-3)")
-    parser.add_argument("--auto", action="store_true", help="Run without pausing for user input")
-    parser.add_argument("--project", default=str(repo_root / "demo" / "storefront"), help="Storefront project directory")
+    parser = argparse.ArgumentParser(description="Run the 3-act SafeDep demo.")
+    parser.add_argument("--python", required=True, help="Target venv python executable")
+    parser.add_argument("--work", default=None, help="Working copy directory (default: ../demo_work)")
+    parser.add_argument("--ask", action="store_true", help="Prompt interactively instead of passing --yes")
     args = parser.parse_args()
-
-    python_exe = str(Path(args.python).resolve())
-    project_dir = str(Path(args.project).resolve())
-    v1_dir = repo_root / "demo" / "shopkit_v1"
-    v2_dir = repo_root / "demo" / "shopkit_v2"
-
-    print("=" * 70)
-    print("SAFEDEP PHASE 3: SAFE ENVIRONMENT UPGRADE & ROLLBACK DEMO")
-    print(f"Target Python: {python_exe}")
-    print(f"Storefront:    {project_dir}")
-    print("=" * 70)
-
-    # Resolve sources (never modifies or installs anything)
-    v1_source = resolve_library_source(str(v1_dir))
-    v2_source = resolve_library_source(str(v2_dir))
-
-    checklist = {
-        "step1": False,
-        "step2": False,
-        "step3": False,
-    }
-
-    guard = UpgradeGuard(python_exe, "shopkit", v1_source)
-
-    # ------------------------------------------------------------------
-    # Step 1: Baseline with ShopKit v1
-    # ------------------------------------------------------------------
-    prompt_step(1, "Baseline — Ensure ShopKit v1 Installed & Health Check", args.auto)
-    current_ver = installed_version(python_exe, "shopkit")
-    if current_ver != v1_source.version:
-        print(f"Installing baseline {v1_source.name} {v1_source.version}...")
-        res = install_library(python_exe, v1_source.project_dir)
-        if not res.success:
-            print(f"[FAIL] Could not install v1:\n{res.stderr_tail}")
-            return 1
-
-    ver1 = installed_version(python_exe, "shopkit")
-    print(f"Current installed version: shopkit=={ver1}")
-
-    code1, report1 = run_health_check(python_exe, project_dir)
-    print(report1)
-    if code1 == 0 and ver1 == "1.0.0":
-        checklist["step1"] = True
-
-    # ------------------------------------------------------------------
-    # Step 2: Upgrade to ShopKit v2 (Breaking Change)
-    # ------------------------------------------------------------------
-    prompt_step(2, "Upgrade — UpgradeGuard Installs ShopKit v2 (Failure Expected)", args.auto)
-    print(f"Upgrading to {v2_source.name} {v2_source.version} via UpgradeGuard...")
-    guard.install(v2_source)
-    ver2 = installed_version(python_exe, "shopkit")
-    print(f"Current installed version: shopkit=={ver2}")
-
-    code2, report2 = run_health_check(python_exe, project_dir)
-    print(report2)
-    # Expect failure mentioning 'timeout'
-    if code2 != 0 and "timeout" in report2.lower():
-        checklist["step2"] = True
-
-    # ------------------------------------------------------------------
-    # Step 3: Rollback to ShopKit v1
-    # ------------------------------------------------------------------
-    prompt_step(3, "Rollback — UpgradeGuard Restores ShopKit v1", args.auto)
-    print("Initiating verified rollback via UpgradeGuard...")
-    guard.rollback()
-    ver3 = installed_version(python_exe, "shopkit")
-    print(f"Current installed version: shopkit=={ver3}")
-
-    code3, report3 = run_health_check(python_exe, project_dir)
-    print(report3)
-    if code3 == 0 and ver3 == "1.0.0":
-        checklist["step3"] = True
-
-    # ------------------------------------------------------------------
-    # Final Checklist Report
-    # ------------------------------------------------------------------
-    print("\n" + "=" * 70)
-    print("FINAL VERIFICATION CHECKLIST")
-    print("=" * 70)
-    s1_status = "PASS" if checklist["step1"] else "FAIL"
-    s2_status = "PASS" if checklist["step2"] else "FAIL"
-    s3_status = "PASS" if checklist["step3"] else "FAIL"
-
-    print(f"  [{s1_status}] Step 1: ShopKit v1 healthy (storefront operational)")
-    print(f"  [{s2_status}] Step 2: ShopKit v2 broke storefront (startup error with 'timeout')")
-    print(f"  [{s3_status}] Step 3: Rollback restored ShopKit v1 (storefront operational)")
-    print("=" * 70)
-
-    all_passed = all(checklist.values())
-    if all_passed:
-        print("OVERALL DEMO STATUS: ALL EXPECTATIONS PASSED\n")
-        return 0
-    else:
-        print("OVERALL DEMO STATUS: ONE OR MORE EXPECTATIONS FAILED\n")
-        return 1
+    return run_demo(args.python, work_dir=args.work, ask=args.ask)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

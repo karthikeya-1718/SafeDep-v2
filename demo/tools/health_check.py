@@ -9,9 +9,16 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
+
+
+def _utf8_env() -> dict[str, str]:
+    env = os.environ.copy()
+    env["PYTHONIOENCODING"] = "utf-8"
+    return env
 
 
 def run_health_check(python_exe: str, project_dir: str, tests_path: str | None = None) -> tuple[int, str]:
@@ -21,12 +28,12 @@ def run_health_check(python_exe: str, project_dir: str, tests_path: str | None =
 
     cmd = [python_exe, str(probe_script), "--project", str(Path(project_dir).resolve())]
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=_utf8_env(), check=False)
     except Exception as exc:
         output = f"[FAIL] Could not run probe_site with {python_exe}: {exc}\n"
         return 1, output
 
-    raw_stdout = proc.stdout.strip()
+    raw_stdout = (proc.stdout or "").strip()
 
     # Attempt to locate the JSON line in probe output
     data = None
@@ -89,8 +96,17 @@ def run_health_check(python_exe: str, project_dir: str, tests_path: str | None =
     if tests_path:
         import re
         t_cmd = [python_exe, "-m", "pytest", str(Path(tests_path).resolve()), "-q", "-k", "not structure"]
-        t_proc = subprocess.run(t_cmd, capture_output=True, text=True, cwd=str(Path(project_dir).resolve()), check=False)
-        out = t_proc.stdout + "\n" + t_proc.stderr
+        t_proc = subprocess.run(
+            t_cmd,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env=_utf8_env(),
+            cwd=str(Path(project_dir).resolve()),
+            check=False,
+        )
+        out = (t_proc.stdout or "") + "\n" + (t_proc.stderr or "")
         m_pass = re.search(r"(\d+)\s+passed", out)
         m_fail = re.search(r"(\d+)\s+failed", out)
         n_pass = int(m_pass.group(1)) if m_pass else 0
