@@ -47,6 +47,7 @@ from .restorer import (
     generate_function_with_llm,
     get_function_params_and_body,
     record_upgrade_manifest,
+    rewrite_attribute_calls_bytes,
     rewrite_from_import_bytes,
     validate_generated_function,
 )
@@ -802,6 +803,7 @@ def _prepare_restored_functions(
         # If the new package's release notes mention this removed function:
         # 1) Try live LLM (temperature=0) -> validate
         # 2) Else try --saved-answer -> validate -> print "saved answer"
+        source_label = "old library"
         if new_path is not None:
             note = find_release_notes_mention(new_path, fn_name)
             if note:
@@ -813,15 +815,17 @@ def _prepare_restored_functions(
                     llm_ok, _ = validate_generated_function(llm_code, fn_name, expected_args)
                     if llm_ok:
                         code = llm_code
+                        source_label = "live AI"
                 if not llm_ok and saved_answer is not None and Path(saved_answer).is_file():
                     saved_code = Path(saved_answer).read_text(encoding="utf-8")
                     ok, reason = validate_generated_function(saved_code, fn_name, expected_args)
                     if ok:
                         print(f"[INFO] Using saved answer for '{fn_name}'")
                         code = saved_code
+                        source_label = "saved answer"
                     else:
                         print(f"[WARNING] Saved answer for '{fn_name}' failed validation: {reason}")
-        print(f"\n[RESTORE CANDIDATE] Removed function '{fn_name}' from old library:")
+        print(f"\n[RESTORE CANDIDATE] Removed function '{fn_name}' (source: {source_label}):")
         print(code.rstrip())
         if yes:
             approved = True
@@ -846,8 +850,9 @@ def _prepare_restored_functions(
                 cur_bytes = report.patched_files[key].encode("utf-8")
             else:
                 cur_bytes = py_file.read_bytes()
-            new_bytes, changed = rewrite_from_import_bytes(cur_bytes, lib_name, fn_name, restored_module)
-            if changed:
+            new_bytes, changed_imp = rewrite_from_import_bytes(cur_bytes, lib_name, fn_name, restored_module)
+            new_bytes, changed_attr = rewrite_attribute_calls_bytes(new_bytes, lib_name, fn_name, restored_module)
+            if changed_imp or changed_attr:
                 report.patched_files[key] = new_bytes.decode("utf-8")
 
     if restored_chunks:

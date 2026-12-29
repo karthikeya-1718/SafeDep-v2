@@ -360,3 +360,83 @@ def test_cli_pre_repair_and_post_repair_with_fakes(tmp_path: Path):
     assert "saved answer" in (r2.stdout or "").lower()
     assert (client / "_safedep_restored.py").is_file()
     assert "0.80" in (client / "_safedep_restored.py").read_text(encoding="utf-8")
+
+
+def test_attribute_style_restore_then_post_repair(tmp_path: Path, monkeypatch):
+    """Attribute-style calls (import mylib and import mylib as ml) are rewritten by pre-repair, then post-repair restores old behavior."""
+    import os
+    from safedep.post_install_repair import run_post_install_repair
+
+    old_lib = _make_lib(
+        tmp_path / "old",
+        "mylib",
+        "1.0.0",
+        "def keep_fn(x: float) -> float:\n    return x\n\n"
+        "def drop_fn(amount: float, code: str) -> float:\n    return round(amount * 0.90, 2)\n",
+    )
+    new_lib = _make_lib(
+        tmp_path / "new",
+        "mylib",
+        "2.0.0",
+        "def keep_fn(x: float) -> float:\n    return x\n",
+        release_notes="drop_fn removed; rate is now 20%.\n",
+    )
+    saved = tmp_path / "saved_drop.py"
+    saved.write_text(
+        "def drop_fn(amount: float, code: str) -> float:\n    return round(amount * 0.80, 2)\n",
+        encoding="utf-8",
+    )
+
+    proj = tmp_path / "proj"
+    client = proj / "app"
+    client.mkdir(parents=True)
+    (client / "__init__.py").write_text("", encoding="utf-8")
+    svc = client / "svc.py"
+    svc.write_bytes(
+        (
+            "import mylib\r\n"
+            "import mylib as ml\r\n\r\n"
+            "def run_keep(x):\r\n"
+            "    return mylib.keep_fn(x)\r\n\r\n"
+            "def run_drop1(a, c):\r\n"
+            "    return mylib.drop_fn(a, c)\r\n\r\n"
+            "def run_drop2(a, c):\r\n"
+            "    return ml.drop_fn(a, c)\r\n"
+        ).encode("utf-8")
+    )
+    tf = proj / "test_attr.py"
+    tf.write_text(
+        "from app.svc import run_keep, run_drop1, run_drop2\n\n"
+        "def test_all():\n"
+        "    assert run_keep(5.0) == 5.0\n"
+        "    assert run_drop1(100.0, 'A') == 90.0\n"
+        "    assert run_drop2(100.0, 'A') == 90.0\n",
+        encoding="utf-8",
+    )
+
+    # Pre-repair --only-removed --saved-answer
+    run_pre_install_repair(
+        old_path=old_lib,
+        new_path=new_lib,
+        client_path=client,
+        action="apply_only",
+        library_name="mylib",
+        project_root=proj,
+        yes=True,
+        only_removed=True,
+        saved_answer=saved,
+    )
+    svc_bytes = svc.read_bytes()
+    assert b"\r\r\n" not in svc_bytes
+    svc_text = svc_bytes.decode("utf-8")
+    assert "mylib.keep_fn(x)" in svc_text
+    assert "_safedep_restored.drop_fn(a, c)" in svc_text
+    assert "mylib.drop_fn" not in svc_text
+    assert "ml.drop_fn" not in svc_text
+    assert "0.80" in (client / "_safedep_restored.py").read_text(encoding="utf-8")
+
+    # Post-repair restores archived 1.0.0 behavior (0.90)
+    monkeypatch.setenv("PYTHONPATH", os.pathsep.join([str(proj), str(tmp_path / "new")]))
+    rep = run_post_install_repair(test_target=tf, client_path=client, cwd=proj, yes=True)
+    assert rep.final_tests_passed is True
+    assert "0.90" in (client / "_safedep_restored.py").read_text(encoding="utf-8")

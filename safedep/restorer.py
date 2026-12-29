@@ -229,6 +229,97 @@ def rewrite_from_import_bytes(
     return b"".join(lines), changed
 
 
+def rewrite_attribute_calls_bytes(
+    src_bytes: bytes,
+    lib_name: str,
+    func_name: str,
+    restored_module: str,
+) -> tuple[bytes, bool]:
+    """Rewrite `<alias>.<func_name>(...)` for `import <lib_name>` / `import <lib_name> as <alias>`.
+
+    Preserves CRLF line endings and keeps all other `<alias>.*` calls and imports intact.
+    """
+    src_text = src_bytes.decode("utf-8")
+    try:
+        tree = ast.parse(src_text)
+    except SyntaxError:
+        return src_bytes, False
+
+    aliases: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name == lib_name:
+                    aliases.add(alias.asname or alias.name)
+    if not aliases:
+        return src_bytes, False
+
+    # Collect attribute spans to replace: (start_line, start_col, end_line, end_col)
+    spans: list[tuple[int, int, int, int]] = []
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Attribute)
+            and node.attr == func_name
+            and isinstance(node.value, ast.Name)
+            and node.value.id in aliases
+            and hasattr(node, "end_lineno")
+            and hasattr(node, "end_col_offset")
+        ):
+            spans.append((node.lineno, node.col_offset, node.end_lineno, node.end_col_offset))
+    if not spans:
+        return src_bytes, False
+
+    # Apply bottom-up byte-span edits
+    lines = src_bytes.splitlines(keepends=True)
+    line_starts: list[int] = []
+    pos = 0
+    for ln in lines:
+        line_starts.append(pos)
+        pos += len(ln)
+
+    replacement = f"_safedep_restored.{func_name}".encode("utf-8")
+    out_bytes = src_bytes
+    for s_line, s_col, e_line, e_col in sorted(spans, key=lambda t: (-t[0], -t[1])):
+        start_abs = line_starts[s_line - 1] + s_col
+        end_abs = line_starts[e_line - 1] + e_col
+        out_bytes = out_bytes[:start_abs] + replacement + out_bytes[end_abs:]
+
+    # Ensure `_safedep_restored` is imported after docstring and __future__ imports
+    eol = b"\r\n" if b"\r\n" in out_bytes else b"\n"
+    if "." in restored_module:
+        pkg, mod = restored_module.rsplit(".", 1)
+        imp_line = f"from {pkg} import {mod}".encode("utf-8")
+    else:
+        imp_line = f"import {restored_module}".encode("utf-8")
+
+    if imp_line not in out_bytes:
+        insert_idx = 0
+        try:
+            _mod = ast.parse(out_bytes.decode("utf-8"))
+            for _node in _mod.body:
+                if (
+                    isinstance(_node, ast.Expr)
+                    and isinstance(_node.value, ast.Constant)
+                    and isinstance(_node.value.value, str)
+                    and _node is _mod.body[0]
+                ) or (isinstance(_node, ast.ImportFrom) and _node.module == "__future__"):
+                    insert_idx = _node.end_lineno or _node.lineno
+                else:
+                    break
+        except SyntaxError:
+            insert_idx = 0
+        out_lines = out_bytes.splitlines(keepends=True)
+        if insert_idx > 0 and insert_idx <= len(out_lines):
+            if not out_lines[insert_idx - 1].endswith((b"\n", b"\r")):
+                out_lines[insert_idx - 1] += eol
+            out_lines.insert(insert_idx, imp_line + eol)
+            out_bytes = b"".join(out_lines)
+        else:
+            out_bytes = imp_line + eol + out_bytes
+
+    return out_bytes, True
+
+
 def get_function_params_and_body(lib_path: Union[str, Path], func_name: str) -> Optional[tuple[list[str], str]]:
     """Return (positional_or_keyword_param_names, ast_dump_of_body) for func_name in lib_path."""
     p = Path(lib_path)
