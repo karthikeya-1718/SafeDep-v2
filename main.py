@@ -349,6 +349,7 @@ def handle_pre_repair(args: argparse.Namespace) -> int:
     dry_run = getattr(args, "dry_run", False)
     project_root = getattr(args, "project_root", None)
     target_python = getattr(args, "python", None)
+    yes_flag = getattr(args, "yes", False)
 
     try:
         from safedep.diff_report import write_diff_html
@@ -370,6 +371,7 @@ def handle_pre_repair(args: argparse.Namespace) -> int:
             project_root=project_root,
             dry_run=dry_run,
             python=target_python,
+            yes=yes_flag,
         )
     except Exception as exc:
         print(f"\n[ERROR] Pre-install repair failed: {exc}", file=sys.stderr)
@@ -755,6 +757,7 @@ Examples:
     p_pre.add_argument("--dry-run", action="store_true", help="Preview patch diffs without modifying files")
     p_pre.add_argument("--project-root", dest="project_root", default=None, help="Root path of the project for snapshots")
     p_pre.add_argument("--python", dest="python", default=None, help="Path to target python executable for installation")
+    p_pre.add_argument("--yes", "-y", action="store_true", help="Auto-approve restoring self-contained removed functions")
     p_pre.add_argument("--html-report", dest="html_report", default=None, help="Path to write standalone HTML diff report")
     p_pre.add_argument("--json", action="store_true", help="Output report in JSON format")
 

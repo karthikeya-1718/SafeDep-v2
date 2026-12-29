@@ -1,0 +1,175 @@
+"""SafeDep Restorer Module.
+
+Archives the old library source under <project_root>/.safedep/libs/<name>/<version>/
+and restores self-contained removed functions into <client>/_safedep_restored.py.
+"""
+
+from __future__ import annotations
+
+import ast
+import builtins
+import shutil
+from pathlib import Path
+from typing import Optional, Union
+
+_BUILTIN_NAMES = set(dir(builtins))
+
+
+def detect_library_version(lib_path: Union[str, Path]) -> str:
+    """Detect __version__ from a library file or package directory."""
+    p = Path(lib_path)
+    init_file = p / "__init__.py" if p.is_dir() else p
+    if not init_file.is_file():
+        return "unknown"
+    try:
+        tree = ast.parse(init_file.read_text(encoding="utf-8"))
+        for node in tree.body:
+            if isinstance(node, ast.Assign):
+                for tgt in node.targets:
+                    if isinstance(tgt, ast.Name) and tgt.id == "__version__":
+                        val = ast.literal_eval(node.value)
+                        if isinstance(val, str) and val.strip():
+                            return val.strip()
+    except Exception:
+        pass
+    return "unknown"
+
+
+def archive_old_library(
+    project_root: Union[str, Path],
+    old_path: Union[str, Path],
+    library_name: str,
+) -> Path:
+    """Copy old library source into <project_root>/.safedep/libs/<name>/<version>/."""
+    root = Path(project_root).resolve()
+    old_p = Path(old_path).resolve()
+    ver = detect_library_version(old_p)
+    dest = root / ".safedep" / "libs" / library_name / ver
+    if dest.exists():
+        shutil.rmtree(dest)
+    if old_p.is_dir():
+        shutil.copytree(old_p, dest)
+    else:
+        dest.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(old_p, dest / old_p.name)
+    return dest
+
+
+def _collect_local_names(func_node: ast.FunctionDef | ast.AsyncFunctionDef) -> set[str]:
+    names: set[str] = set()
+    args = func_node.args
+    for a in list(args.posonlyargs) + list(args.args) + list(args.kwonlyargs):
+        names.add(a.arg)
+    if args.vararg:
+        names.add(args.vararg.arg)
+    if args.kwarg:
+        names.add(args.kwarg.arg)
+    for node in ast.walk(func_node):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            names.add(node.id)
+        elif isinstance(node, ast.ExceptHandler) and node.name:
+            names.add(node.name)
+    return names
+
+
+def extract_self_contained_function(
+    old_path: Union[str, Path],
+    func_name: str,
+) -> Optional[str]:
+    """Extract func_name if it depends only on builtins, params, and literal module constants."""
+    p = Path(old_path)
+    py_files = sorted(p.rglob("*.py")) if p.is_dir() else [p]
+    for f in py_files:
+        if not f.is_file():
+            continue
+        try:
+            src = f.read_text(encoding="utf-8")
+            tree = ast.parse(src)
+        except Exception:
+            continue
+
+        # Collect literal module-level constants
+        constants: dict[str, str] = {}
+        for node in tree.body:
+            if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+                try:
+                    ast.literal_eval(node.value)
+                    seg = ast.get_source_segment(src, node)
+                    if seg:
+                        constants[node.targets[0].id] = seg
+                except Exception:
+                    pass
+            elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.value is not None:
+                try:
+                    ast.literal_eval(node.value)
+                    seg = ast.get_source_segment(src, node)
+                    if seg:
+                        constants[node.target.id] = seg
+                except Exception:
+                    pass
+
+        for node in tree.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == func_name:
+                local_names = _collect_local_names(node)
+                needed_constants: list[str] = []
+                for sub in ast.walk(node):
+                    if isinstance(sub, ast.Name) and isinstance(sub.ctx, ast.Load):
+                        nm = sub.id
+                        if nm in local_names or nm in _BUILTIN_NAMES:
+                            continue
+                        if nm in constants:
+                            if nm not in needed_constants:
+                                needed_constants.append(nm)
+                        else:
+                            return None
+                fn_src = ast.get_source_segment(src, node)
+                if not fn_src:
+                    return None
+                parts = [constants[c] for c in needed_constants]
+                parts.append(fn_src)
+                return "\n\n".join(parts) + "\n"
+    return None
+
+
+def rewrite_from_import_bytes(
+    src_bytes: bytes,
+    lib_name: str,
+    func_name: str,
+    restored_module: str,
+) -> tuple[bytes, bool]:
+    """Rewrite `from <lib_name> import ... <func_name> ...` preserving line endings and other names."""
+    eol = b"\r\n" if b"\r\n" in src_bytes else b"\n"
+    src_text = src_bytes.decode("utf-8")
+    try:
+        tree = ast.parse(src_text)
+    except SyntaxError:
+        return src_bytes, False
+
+    lines = src_bytes.splitlines(keepends=True)
+    changed = False
+
+    # Process bottom-up so line indices stay valid
+    for node in reversed(tree.body):
+        if isinstance(node, ast.ImportFrom) and node.module == lib_name:
+            kept: list[str] = []
+            moved: list[str] = []
+            for alias in node.names:
+                rendered = f"{alias.name} as {alias.asname}" if alias.asname else alias.name
+                if alias.name == func_name:
+                    moved.append(rendered)
+                else:
+                    kept.append(rendered)
+            if not moved:
+                continue
+            start_idx = node.lineno - 1
+            end_idx = (node.end_lineno or node.lineno) - 1
+            orig_first = lines[start_idx]
+            indent = orig_first[: len(orig_first) - len(orig_first.lstrip())]
+            new_lines: list[bytes] = []
+            if kept:
+                new_lines.append(indent + f"from {lib_name} import {', '.join(kept)}".encode("utf-8") + eol)
+            new_lines.append(indent + f"from {restored_module} import {', '.join(moved)}".encode("utf-8") + eol)
+            lines[start_idx : end_idx + 1] = new_lines
+            changed = True
+
+    return b"".join(lines), changed

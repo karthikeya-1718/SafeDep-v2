@@ -39,6 +39,7 @@ from .call_graph import get_affected_call_sites
 from .environment import install_library
 from .patcher import propose_patch
 from .risk_ranker import rank_affected_call_sites
+from .restorer import archive_old_library, extract_self_contained_function, rewrite_from_import_bytes
 from .snapshot import create_snapshot, restore_snapshot
 
 
@@ -704,12 +705,12 @@ def apply_fixes(
     try:
         for file_path, new_content in report.patched_files.items():
             p = Path(file_path)
-            if not p.is_file():
-                continue
-            if create_backup:
+            is_new = not p.is_file()
+            if not is_new and create_backup:
                 backup_path = p.with_suffix(p.suffix + ".bak")
                 shutil.copy2(p, backup_path)
 
+            p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(new_content.encode("utf-8"))
             modified_files.append(str(p))
 
@@ -755,6 +756,72 @@ def install_new_library(new_library_spec: str, python: Optional[str] = None) -> 
     return res.success
 
 
+def _prepare_restored_functions(
+    report: PreInstallRepairReport,
+    old_path: Union[str, Path],
+    client_path: Union[str, Path],
+    library_name: Optional[str],
+    yes: bool = False,
+) -> None:
+    """Offer to restore self-contained removed functions into <client>/_safedep_restored.py."""
+    client_p = Path(client_path).resolve()
+    client_dir = client_p if client_p.is_dir() else client_p.parent
+    lib_name = library_name or Path(old_path).resolve().name
+    restored_module = f"{client_dir.name}._safedep_restored" if (client_dir / "__init__.py").is_file() else "_safedep_restored"
+    restored_file = client_dir / "_safedep_restored.py"
+
+    seen: list[str] = []
+    for iss in report.syntactical_issues:
+        if iss.is_removal and iss.fix_status == "manual" and iss.function_name not in seen:
+            seen.append(iss.function_name)
+
+    if not seen:
+        return
+
+    restored_chunks: list[str] = []
+    existing_restored = restored_file.read_bytes().decode("utf-8") if restored_file.is_file() else ""
+    py_files = sorted(client_dir.rglob("*.py")) if client_p.is_dir() else [client_p]
+
+    for fn_name in seen:
+        code = extract_self_contained_function(old_path, fn_name)
+        if code is None:
+            print(f"[MANUAL] Removed function '{fn_name}' is not self-contained; keeping manual.")
+            continue
+        print(f"\n[RESTORE CANDIDATE] Removed function '{fn_name}' from old library:")
+        print(code.rstrip())
+        if yes:
+            approved = True
+        else:
+            try:
+                ans = input(f"\nRestore '{fn_name}' into {restored_file.name}? [y/N]: ").strip().lower()
+                approved = ans in ("y", "yes")
+            except (EOFError, KeyboardInterrupt, OSError):
+                approved = False
+        if not approved:
+            print(f"[SKIPPED] Did not restore '{fn_name}'.")
+            continue
+
+        if f"def {fn_name}(" not in existing_restored:
+            restored_chunks.append(code.rstrip())
+
+        for py_file in py_files:
+            if py_file.resolve() == restored_file.resolve() or not py_file.is_file():
+                continue
+            key = str(py_file)
+            if key in report.patched_files:
+                cur_bytes = report.patched_files[key].encode("utf-8")
+            else:
+                cur_bytes = py_file.read_bytes()
+            new_bytes, changed = rewrite_from_import_bytes(cur_bytes, lib_name, fn_name, restored_module)
+            if changed:
+                report.patched_files[key] = new_bytes.decode("utf-8")
+
+    if restored_chunks:
+        header = '"""Functions restored by SafeDep from the previous library version."""\n\n'
+        base = existing_restored.rstrip() + "\n\n" if existing_restored.strip() else header
+        report.patched_files[str(restored_file)] = base + "\n\n".join(restored_chunks) + "\n"
+
+
 def run_pre_install_repair(
     old_path: Union[str, Path],
     new_path: Union[str, Path],
@@ -768,6 +835,7 @@ def run_pre_install_repair(
     project_root: Optional[Union[str, Path]] = None,
     dry_run: bool = False,
     python: Optional[str] = None,
+    yes: bool = False,
 ) -> PreInstallRepairReport:
     """Orchestrate the complete Pre-Install Repair workflow."""
     # 1. Run analysis and patch generation
@@ -869,6 +937,9 @@ def run_pre_install_repair(
         return report
 
     if chosen_action in ("apply_and_install", "1"):
+        proj_root_for_lib = Path(project_root).resolve() if project_root else Path(report.project_root or client_path).resolve()
+        archive_old_library(proj_root_for_lib, old_path, library_name or Path(old_path).resolve().name)
+        _prepare_restored_functions(report, old_path, client_path, library_name, yes=yes)
         print("\n[>>] Applying fixes to client codebase...")
         create_bak = False if project_root or getattr(report, "snapshot_id", None) else True
         applied = apply_fixes(report, create_backup=create_bak, project_root=project_root)
@@ -890,6 +961,9 @@ def run_pre_install_repair(
             print(f"[!] Warning: Library installation exited with error. Check package spec: {target_spec}")
 
     elif chosen_action in ("apply_only", "2"):
+        proj_root_for_lib = Path(project_root).resolve() if project_root else Path(report.project_root or client_path).resolve()
+        archive_old_library(proj_root_for_lib, old_path, library_name or Path(old_path).resolve().name)
+        _prepare_restored_functions(report, old_path, client_path, library_name, yes=yes)
         print("\n[>>] Applying fixes only (skipping library installation)...")
         # For CLI usage, create_backup=False as snapshots supersede .bak; for programmatic callers create_backup is controlled by argument
         create_bak = False if project_root or getattr(report, "snapshot_id", None) else True
