@@ -350,6 +350,9 @@ def handle_pre_repair(args: argparse.Namespace) -> int:
     project_root = getattr(args, "project_root", None)
     target_python = getattr(args, "python", None)
     yes_flag = getattr(args, "yes", False)
+    skip_removed = getattr(args, "skip_removed", False)
+    only_removed = getattr(args, "only_removed", False)
+    saved_answer = getattr(args, "saved_answer", None)
 
     try:
         from safedep.diff_report import write_diff_html
@@ -372,6 +375,9 @@ def handle_pre_repair(args: argparse.Namespace) -> int:
             dry_run=dry_run,
             python=target_python,
             yes=yes_flag,
+            skip_removed=skip_removed,
+            only_removed=only_removed,
+            saved_answer=saved_answer,
         )
     except Exception as exc:
         print(f"\n[ERROR] Pre-install repair failed: {exc}", file=sys.stderr)
@@ -404,6 +410,9 @@ def handle_post_repair(args: argparse.Namespace) -> int:
     target_python = getattr(args, "python", None)
     debug_flag = getattr(args, "debug", False)
     yes_flag = getattr(args, "yes", False)
+    skip_removed = getattr(args, "skip_removed", False)
+    only_removed = getattr(args, "only_removed", False)
+    saved_answer = getattr(args, "saved_answer", None)
 
     if is_demo_case_2:
         return _handle_post_repair_demo_case_2(test_p, client_p, max_retries, args)
@@ -411,6 +420,9 @@ def handle_post_repair(args: argparse.Namespace) -> int:
     target_python = getattr(args, "python", None)
     debug_flag = getattr(args, "debug", False)
     yes_flag = getattr(args, "yes", False)
+    skip_removed = getattr(args, "skip_removed", False)
+    only_removed = getattr(args, "only_removed", False)
+    saved_answer = getattr(args, "saved_answer", None)
 
     try:
         report = run_post_install_repair(
@@ -420,6 +432,9 @@ def handle_post_repair(args: argparse.Namespace) -> int:
             python=target_python,
             debug=debug_flag,
             yes=yes_flag,
+            skip_removed=skip_removed,
+            only_removed=only_removed,
+            saved_answer=saved_answer,
         )
     except Exception as exc:
         print(f"\n[ERROR] Post-install repair failed: {exc}", file=sys.stderr)
@@ -563,6 +578,9 @@ def _demo2_run_repair(
     target_python = getattr(args, "python", None)
     debug_flag = getattr(args, "debug", False)
     yes_flag = getattr(args, "yes", False)
+    skip_removed = getattr(args, "skip_removed", False)
+    only_removed = getattr(args, "only_removed", False)
+    saved_answer = getattr(args, "saved_answer", None)
 
     try:
         report = run_post_install_repair(
@@ -572,6 +590,9 @@ def _demo2_run_repair(
             python=target_python,
             debug=debug_flag,
             yes=yes_flag,
+            skip_removed=skip_removed,
+            only_removed=only_removed,
+            saved_answer=saved_answer,
         )
     except Exception as exc:
         print(f"\n[ERROR] Post-install repair failed: {exc}", file=sys.stderr)
@@ -763,6 +784,9 @@ Examples:
     p_pre.add_argument("--project-root", dest="project_root", default=None, help="Root path of the project for snapshots")
     p_pre.add_argument("--python", dest="python", default=None, help="Path to target python executable for installation")
     p_pre.add_argument("--yes", "-y", action="store_true", help="Auto-approve restoring self-contained removed functions")
+    p_pre.add_argument("--skip-removed", dest="skip_removed", action="store_true", help="Apply signature fixes only")
+    p_pre.add_argument("--only-removed", dest="only_removed", action="store_true", help="Handle removed functions only")
+    p_pre.add_argument("--saved-answer", dest="saved_answer", default=None, help="Path to saved replacement function file")
     p_pre.add_argument("--html-report", dest="html_report", default=None, help="Path to write standalone HTML diff report")
     p_pre.add_argument("--json", action="store_true", help="Output report in JSON format")
 

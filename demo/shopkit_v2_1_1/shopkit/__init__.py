@@ -2,8 +2,8 @@
 
 Changes vs 2.1.0:
 1. set_notification_channel(channel) default removed.
-2. legacy_discount(code, amount) parameters reordered and SAVE10 rate 0.10 -> 0.20.
-3. format_invoice REMOVED entirely.
+2. format_invoice(amount, customer_name) parameters reordered.
+3. legacy_discount REMOVED (see RELEASE_NOTES.md: SAVE10 is now 20%).
 4. calculate_total body rewritten with helper functions, identical arithmetic (18% tax).
 """
 
@@ -35,20 +35,14 @@ def execute_query(sql: str) -> list[dict[str, Any]]:
     ]
 
 
+def format_invoice(amount: float, customer_name: str) -> str:
+    """Format a customer invoice string."""
+    return f"Invoice for {customer_name}: ${amount:.2f}"
+
+
 def set_notification_channel(channel: str) -> str:
     """Configure customer notification channel."""
     return f"Notification channel set to {channel}"
-
-
-def legacy_discount(code: str, amount: float) -> float:
-    """Apply promotional discount code to an amount using updated calculation rules."""
-    discount_rates: dict[str, float] = {
-        "SAVE10": 0.20,
-        "SAVE20": 0.20,
-        "HALF": 0.50,
-    }
-    rate = discount_rates.get(code.upper(), 0.05)
-    return round(amount * (1.0 - rate), 2)
 
 
 def _cart_subtotal(cart: list[dict[str, Any]]) -> float:
@@ -69,7 +63,7 @@ __all__ = [
     "__version__",
     "fetch_user_profile",
     "execute_query",
+    "format_invoice",
     "set_notification_channel",
-    "legacy_discount",
     "calculate_total",
 ]
