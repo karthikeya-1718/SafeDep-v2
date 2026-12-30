@@ -48,6 +48,7 @@ def run_demo(
     *,
     work_dir: Optional[Path | str] = None,
     ask: bool = False,
+    compact: bool = False,
     runner: Optional[Callable] = None,
 ) -> int:
     run = runner or _default_runner
@@ -67,6 +68,7 @@ def run_demo(
     v2_1_1_pkg = str(REPO_ROOT / "demo" / "shopkit_v2_1_1" / "shopkit")
 
     yes_args = [] if ask else ["--yes"]
+    compact_args = ["--compact"] if compact else []
     capture_sd = not ask
 
     try:
@@ -94,7 +96,7 @@ def run_demo(
 
         # Act 1: pre-repair 1.0.0 -> 2.1.0
         r = run(
-            [sys.executable, main_script, "pre-repair", v1_pkg, v2_1_pkg, "--client", str(client_app), "--action", "apply_only", "--project-root", str(work), "--python", target_py] + yes_args,
+            [sys.executable, main_script, "pre-repair", v1_pkg, v2_1_pkg, "--client", str(client_app), "--action", "apply_only", "--project-root", str(work), "--python", target_py] + yes_args + compact_args,
             capture_sd,
         )
         if not _check_result("Act 1: pre-repair 1.0.0 -> 2.1.0", r.returncode == 0, r):
@@ -107,7 +109,7 @@ def run_demo(
 
         # Act 2: pre-repair --skip-removed, install 2.1.1, routes OK and promo fails with AttributeError
         r = run(
-            [sys.executable, main_script, "pre-repair", v2_1_pkg, v2_1_1_pkg, "--client", str(client_app), "--action", "apply_only", "--project-root", str(work), "--python", target_py, "--skip-removed"] + yes_args,
+            [sys.executable, main_script, "pre-repair", v2_1_pkg, v2_1_1_pkg, "--client", str(client_app), "--action", "apply_only", "--project-root", str(work), "--python", target_py, "--skip-removed"] + yes_args + compact_args,
             capture_sd,
         )
         if not _check_result("Act 2: pre-repair --skip-removed 2.1.0 -> 2.1.1", r.returncode == 0, r):
@@ -125,7 +127,7 @@ def run_demo(
 
         # Act 2: pre-repair --only-removed --saved-answer
         r = run(
-            [sys.executable, main_script, "pre-repair", v2_1_pkg, v2_1_1_pkg, "--client", str(client_app), "--action", "apply_only", "--project-root", str(work), "--python", target_py, "--only-removed", "--saved-answer", saved_ans] + yes_args,
+            [sys.executable, main_script, "pre-repair", v2_1_pkg, v2_1_1_pkg, "--client", str(client_app), "--action", "apply_only", "--project-root", str(work), "--python", target_py, "--only-removed", "--saved-answer", saved_ans] + yes_args + compact_args,
             capture_sd,
         )
         if not _check_result("Act 2: pre-repair --only-removed 2.1.0 -> 2.1.1", r.returncode == 0, r):
@@ -139,7 +141,7 @@ def run_demo(
 
         # Act 3: post-repair -> all tests pass
         r = run(
-            [sys.executable, main_script, "post-repair", "--test-target", str(tests_dir / "test_storefront.py"), "--client", str(client_app), "--python", target_py] + yes_args,
+            [sys.executable, main_script, "post-repair", "--test-target", str(tests_dir / "test_storefront.py"), "--client", str(client_app), "--python", target_py] + yes_args + compact_args,
             capture_sd,
         )
         if not _check_result("Act 3: post-repair", r.returncode == 0, r):
@@ -161,8 +163,9 @@ def main() -> int:
     parser.add_argument("--python", required=True, help="Target venv python executable")
     parser.add_argument("--work", default=None, help="Working copy directory (default: ../demo_work)")
     parser.add_argument("--ask", action="store_true", help="Prompt interactively instead of passing --yes")
+    parser.add_argument("--compact", action="store_true", help="Pass --compact to pre-repair and post-repair")
     args = parser.parse_args()
-    return run_demo(args.python, work_dir=args.work, ask=args.ask)
+    return run_demo(args.python, work_dir=args.work, ask=args.ask, compact=args.compact)
 
 
 if __name__ == "__main__":

@@ -198,3 +198,72 @@ def write_diff_html(
     content = build_diff_html(old_path, new_path, old_label=old_lbl, new_label=new_lbl)
     out.write_text(content, encoding="utf-8")
     return out.resolve()
+
+
+def format_compact_table(
+    diff: dict[str, Any],
+    width: int = 100,
+) -> str:
+    """Format API diff data as a single compact ASCII table wrapped to width columns.
+
+    Columns: Function | Old Signature | New Signature
+    Long signatures wrap inside their cell and are never truncated.
+    Removed items show REMOVED in the New Signature column.
+    """
+    import textwrap
+
+    rows: list[tuple[str, str, str]] = []
+    for fn in diff.get("removed_functions", []):
+        name = str(fn.get("name", ""))
+        sig = str(fn.get("signature", f"def {name}(...)"))
+        rows.append((name, sig, "REMOVED"))
+    for m in diff.get("removed_methods", []):
+        name = f"{m.get('class_name', '')}.{m.get('method_name', '')}"
+        sig = str(m.get("signature", ""))
+        rows.append((name, sig, "REMOVED"))
+    for c in diff.get("removed_classes", []):
+        name = str(c.get("name", ""))
+        rows.append((name, f"class {name}", "REMOVED"))
+    for sig in diff.get("changed_signatures", []):
+        name = str(sig.get("function_name") or sig.get("name", ""))
+        old_sig = str(sig.get("old_signature", ""))
+        new_sig = str(sig.get("new_signature", ""))
+        rows.append((name, old_sig, new_sig))
+
+    # Reserve borders: "| " + col1 + " | " + col2 + " | " + col3 + " |" -> 10 chars overhead
+    usable = max(30, width - 10)
+    w_fn = max(8, max((len(r[0]) for r in rows), default=8))
+    w_fn = min(w_fn, max(12, usable - 30))
+    rem = max(20, usable - w_fn)
+    w_old = rem // 2
+    w_new = rem - w_old
+
+    def _wrap_cell(text: str, col_w: int) -> list[str]:
+        if not text:
+            return [""]
+        return textwrap.wrap(text, width=col_w, break_long_words=True, break_on_hyphens=False) or [""]
+
+    sep = f"+-{'-' * w_fn}-+-{'-' * w_old}-+-{'-' * w_new}-+"
+    lines: list[str] = [
+        sep,
+        f"| {'Function'.ljust(w_fn)} | {'Old Signature'.ljust(w_old)} | {'New Signature'.ljust(w_new)} |",
+        sep,
+    ]
+    if not rows:
+        empty = "No removed or changed items."
+        lines.append(f"| {empty.ljust(len(sep) - 4)} |")
+        lines.append(sep)
+        return "\n".join(lines)
+
+    for fn_name, old_sig, new_sig in rows:
+        c1 = _wrap_cell(fn_name, w_fn)
+        c2 = _wrap_cell(old_sig, w_old)
+        c3 = _wrap_cell(new_sig, w_new)
+        height = max(len(c1), len(c2), len(c3))
+        for i in range(height):
+            s1 = (c1[i] if i < len(c1) else "").ljust(w_fn)
+            s2 = (c2[i] if i < len(c2) else "").ljust(w_old)
+            s3 = (c3[i] if i < len(c3) else "").ljust(w_new)
+            lines.append(f"| {s1} | {s2} | {s3} |")
+        lines.append(sep)
+    return "\n".join(lines)

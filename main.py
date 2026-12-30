@@ -312,7 +312,7 @@ def handle_pre_repair(args: argparse.Namespace) -> int:
     client_p = _validate_path(args.client_path, "Client codebase path")
 
     is_demo_case_1 = any("demo_case_1" in str(p) for p in (old_p, new_p, client_p))
-    if not is_demo_case_1:
+    if not is_demo_case_1 and not getattr(args, "compact", False):
         _check_api_key_notice()
 
     action = getattr(args, "action", "report_only")
@@ -335,13 +335,22 @@ def handle_pre_repair(args: argparse.Namespace) -> int:
     only_removed = getattr(args, "only_removed", False)
     saved_answer = getattr(args, "saved_answer", None)
 
+    compact_flag = getattr(args, "compact", False)
     try:
         from safedep.diff_report import write_diff_html
         html_out = write_diff_html(old_p, new_p, output_path=getattr(args, "html_report", None))
-        if not getattr(args, "json", False):
+        if not getattr(args, "json", False) and not compact_flag:
             print(f"Diff report: {html_out}")
     except Exception as exc:
         print(f"[WARNING] Could not write HTML diff report: {exc}", file=sys.stderr)
+
+    if compact_flag and not getattr(args, "json", False):
+        try:
+            from safedep.api_diff import get_breaking_changes
+            from safedep.diff_report import format_compact_table
+            print(format_compact_table(get_breaking_changes(old_p, new_p), width=100))
+        except Exception as exc:
+            print(f"[WARNING] Could not display compact library table: {exc}", file=sys.stderr)
 
     try:
         report = run_pre_install_repair(
@@ -359,6 +368,7 @@ def handle_pre_repair(args: argparse.Namespace) -> int:
             skip_removed=skip_removed,
             only_removed=only_removed,
             saved_answer=saved_answer,
+            compact=compact_flag,
         )
     except Exception as exc:
         print(f"\n[ERROR] Pre-install repair failed: {exc}", file=sys.stderr)
@@ -366,6 +376,20 @@ def handle_pre_repair(args: argparse.Namespace) -> int:
 
     if args.json:
         print(json.dumps(report.to_dict(), indent=2))
+    elif compact_flag:
+        from safedep.pre_install_repair import format_risk_table
+        rt = format_risk_table(report)
+        if rt:
+            print(rt)
+        applied = getattr(report, "applied_count", 0) or len(
+            [i for i in getattr(report, "syntactical_issues", []) if i.fix_status == "applied"]
+        )
+        files_changed = getattr(report, "_compact_files_changed", len(getattr(report, "patched_files", {}) or {}))
+        remaining = getattr(report, "_compact_remaining", None)
+        manual_n = getattr(report, "manual_count", 0)
+        snap_id = getattr(report, "snapshot_id", None) or "none"
+        rem_part = f", {remaining} remaining" if remaining is not None and remaining >= 0 else ""
+        print(f"Result: {applied} fixes applied, {files_changed} files changed, {manual_n} need person{rem_part}, snapshot={snap_id}")
 
     return 0
 
@@ -384,7 +408,7 @@ def handle_post_repair(args: argparse.Namespace) -> int:
         for p in (test_p, client_p if client_p else Path())
     )
 
-    if not is_demo_case_2:
+    if not is_demo_case_2 and not getattr(args, "compact", False):
         _check_api_key_notice()
 
     max_retries = getattr(args, "max_retries", 2)
@@ -418,8 +442,15 @@ def handle_post_repair(args: argparse.Namespace) -> int:
         print(f"\n[ERROR] Post-install repair failed: {exc}", file=sys.stderr)
         return 2
 
+    compact_flag = getattr(args, "compact", False)
     if args.json:
         print(json.dumps(report.to_dict(), indent=2))
+    elif compact_flag:
+        fixed_n = getattr(report, "fixed_count", 0)
+        unres_n = len(getattr(report, "unresolved_issues", []) or [])
+        status = "PASSED" if report.final_tests_passed else "FAILED"
+        snap_id = getattr(report, "snapshot_id", None) or "none"
+        print(f"Result: {status}, {fixed_n} fixes applied, {unres_n} need person, snapshot={snap_id}")
     else:
         print(format_post_install_report(report))
 
@@ -763,6 +794,7 @@ Examples:
     p_pre.add_argument("--only-removed", dest="only_removed", action="store_true", help="Handle removed functions only")
     p_pre.add_argument("--saved-answer", dest="saved_answer", default=None, help="Path to saved replacement function file")
     p_pre.add_argument("--html-report", dest="html_report", default=None, help="Path to write standalone HTML diff report")
+    p_pre.add_argument("--compact", action="store_true", help="Print compact summary table and result line only")
     p_pre.add_argument("--json", action="store_true", help="Output report in JSON format")
 
     # Command: post-repair
@@ -782,6 +814,7 @@ Examples:
     p_post.add_argument("--python", dest="python", default=None, help="Path to target python executable for running tests")
     p_post.add_argument("--yes", "-y", action="store_true", help="Auto-approve restoring changed functions")
     p_post.add_argument("--debug", action="store_true", help="Print debug trace and ratio diagnostics")
+    p_post.add_argument("--compact", action="store_true", help="Print compact result line only")
     p_post.add_argument("--json", action="store_true", help="Output report in JSON format")
 
     # Command: demo

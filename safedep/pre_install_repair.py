@@ -497,6 +497,24 @@ def analyze_pre_install_issues(
     )
 
 
+def format_risk_table(report: PreInstallRepairReport) -> str:
+    """Format the compact risk table: # | Function | Breaking Change | Risk."""
+    all_issues = list(report.syntactical_issues) + list(report.behavioral_issues)
+    if not all_issues:
+        return ""
+    lines = [
+        f"  {'#':<3} | {'Function':<20} | {'Breaking Change':<42} | {'Risk':<8}",
+        f"  {'-' * 3}-+-{'-' * 20}-+-{'-' * 42}-+-{'-' * 8}",
+    ]
+    for idx, iss in enumerate(all_issues, 1):
+        fn = iss.function_name
+        chg = iss.breaking_change
+        if len(chg) > 42:
+            chg = chg[:39] + "..."
+        lines.append(f"  {idx:<3} | {fn:<20} | {chg:<42} | {iss.risk_level:<8}")
+    return "\n".join(lines)
+
+
 def format_pre_install_report(report: PreInstallRepairReport, compact: bool = False) -> str:
     """Produce the clear terminal Pre-Install Repair report."""
     border = "=" * 70
@@ -880,6 +898,7 @@ def run_pre_install_repair(
     skip_removed: bool = False,
     only_removed: bool = False,
     saved_answer: Optional[Union[str, Path]] = None,
+    compact: bool = False,
 ) -> PreInstallRepairReport:
     """Orchestrate the complete Pre-Install Repair workflow."""
     # 1. Run analysis and patch generation
@@ -893,12 +912,13 @@ def run_pre_install_repair(
     )
 
     # 2. Display the clear report
-    if is_demo_case_1:
-        from .utils import format_demo_case_1_report
-        diff_res = get_breaking_changes(old_path, new_path)
-        print(format_demo_case_1_report(diff_res))
-    else:
-        print(format_pre_install_report(report, compact=interactive))
+    if not compact:
+        if is_demo_case_1:
+            from .utils import format_demo_case_1_report
+            diff_res = get_breaking_changes(old_path, new_path)
+            print(format_demo_case_1_report(diff_res))
+        else:
+            print(format_pre_install_report(report, compact=interactive))
 
     # 3. Determine action
     chosen_action = action
@@ -990,16 +1010,20 @@ def run_pre_install_repair(
             report.unified_diffs = {}
         if not skip_removed:
             _prepare_restored_functions(report, old_path, client_path, library_name, yes=yes, new_path=new_path, saved_answer=saved_answer)
-        print("\n[>>] Applying fixes to client codebase...")
+        if not compact:
+            print("\n[>>] Applying fixes to client codebase...")
         create_bak = False if project_root or getattr(report, "snapshot_id", None) else True
         applied = apply_fixes(report, create_backup=create_bak, project_root=project_root)
-        print(f"Applied fixes to {len(applied)} file(s).")
-        if report.snapshot_id and report.project_root:
-            print(f"Snapshot ID: {report.snapshot_id}")
-            print(f"Restore command: python main.py snapshots restore --project {report.project_root} --id {report.snapshot_id}")
+        if not compact:
+            print(f"Applied fixes to {len(applied)} file(s).")
+            if report.snapshot_id and report.project_root:
+                print(f"Snapshot ID: {report.snapshot_id}")
+                print(f"Restore command: python main.py snapshots restore --project {report.project_root} --id {report.snapshot_id}")
 
         # Post-apply re-scan
-        _run_post_apply_rescan(client_path, old_path, new_path, library_name)
+        remaining_count = _run_post_apply_rescan(client_path, old_path, new_path, library_name, quiet=compact)
+        report._compact_files_changed = len(applied)  # type: ignore[attr-defined]
+        report._compact_remaining = remaining_count  # type: ignore[attr-defined]
 
         target_python = python or sys.executable
         print(f"\n[>>] Installing new library: {target_spec} using {target_python} ...")
@@ -1020,20 +1044,25 @@ def run_pre_install_repair(
             report.unified_diffs = {}
         if not skip_removed:
             _prepare_restored_functions(report, old_path, client_path, library_name, yes=yes, new_path=new_path, saved_answer=saved_answer)
-        print("\n[>>] Applying fixes only (skipping library installation)...")
+        if not compact:
+            print("\n[>>] Applying fixes only (skipping library installation)...")
         # For CLI usage, create_backup=False as snapshots supersede .bak; for programmatic callers create_backup is controlled by argument
         create_bak = False if project_root or getattr(report, "snapshot_id", None) else True
         applied = apply_fixes(report, create_backup=create_bak, project_root=project_root)
-        print(f"Applied fixes to {len(applied)} file(s).")
-        if report.snapshot_id and report.project_root:
-            print(f"Snapshot ID: {report.snapshot_id}")
-            print(f"Restore command: python main.py snapshots restore --project {report.project_root} --id {report.snapshot_id}")
+        if not compact:
+            print(f"Applied fixes to {len(applied)} file(s).")
+            if report.snapshot_id and report.project_root:
+                print(f"Snapshot ID: {report.snapshot_id}")
+                print(f"Restore command: python main.py snapshots restore --project {report.project_root} --id {report.snapshot_id}")
 
         # Post-apply re-scan
-        _run_post_apply_rescan(client_path, old_path, new_path, library_name)
+        remaining_count = _run_post_apply_rescan(client_path, old_path, new_path, library_name, quiet=compact)
+        report._compact_files_changed = len(applied)  # type: ignore[attr-defined]
+        report._compact_remaining = remaining_count  # type: ignore[attr-defined]
 
     else:
-        print("\n[OK] Report only mode completed. No files were modified.")
+        if not compact:
+            print("\n[OK] Report only mode completed. No files were modified.")
 
     return report
 
@@ -1043,20 +1072,25 @@ def _run_post_apply_rescan(
     old_path: Union[str, Path],
     new_path: Union[str, Path],
     library_name: Optional[str],
-) -> None:
+    quiet: bool = False,
+) -> int:
     """Run Phase 4 analysis on the patched client and print summary of remaining sites."""
     try:
         diff_res = get_breaking_changes(old_path, new_path)
         remaining = get_affected_call_sites(client_path, diff_res, library_name=library_name)
-        print(f"\n[RE-SCAN AFTER PATCHING]")
-        print(f"  * Call sites still breaking: {len(remaining)}")
-        for idx, site in enumerate(remaining, 1):
-            fn = site.get("callee_name") or site.get("function_name", "unknown")
-            fp = Path(site.get("file_path", "")).name
-            ln = site.get("line_number", 0)
-            compat = site.get("compatibility", "breaks")
-            is_rem = site.get("is_removal", False)
-            cat = "manual" if is_rem else ("review" if compat == "uncertain" else "auto")
-            print(f"    {idx}. {fn} in {fp}:{ln} [{cat}]")
+        if not quiet:
+            print(f"\n[RE-SCAN AFTER PATCHING]")
+            print(f"  * Call sites still breaking: {len(remaining)}")
+            for idx, site in enumerate(remaining, 1):
+                fn = site.get("callee_name") or site.get("function_name", "unknown")
+                fp = Path(site.get("file_path", "")).name
+                ln = site.get("line_number", 0)
+                compat = site.get("compatibility", "breaks")
+                is_rem = site.get("is_removal", False)
+                cat = "manual" if is_rem else ("review" if compat == "uncertain" else "auto")
+                print(f"    {idx}. {fn} in {fp}:{ln} [{cat}]")
+        return len(remaining)
     except Exception as exc:
-        print(f"[RE-SCAN] Notice: Could not run post-apply re-scan: {exc}")
+        if not quiet:
+            print(f"[RE-SCAN] Notice: Could not run post-apply re-scan: {exc}")
+        return -1
