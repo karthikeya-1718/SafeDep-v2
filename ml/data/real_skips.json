@@ -1,0 +1,3796 @@
+[
+  {
+    "pair_id": "click_8_0_to_8_1",
+    "package": "click",
+    "rel_file": "_compat.py",
+    "func_name": "_make_cached_stream_func",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_8_0_to_8_1",
+    "package": "click",
+    "rel_file": "_compat.py",
+    "func_name": "open_stream",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_8_0_to_8_1",
+    "package": "click",
+    "rel_file": "_termui_impl.py",
+    "func_name": "pager",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_8_0_to_8_1",
+    "package": "click",
+    "rel_file": "decorators.py",
+    "func_name": "command",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_8_0_to_8_1",
+    "package": "click",
+    "rel_file": "decorators.py",
+    "func_name": "make_pass_decorator",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_8_0_to_8_1",
+    "package": "click",
+    "rel_file": "decorators.py",
+    "func_name": "pass_context",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_8_0_to_8_1",
+    "package": "click",
+    "rel_file": "decorators.py",
+    "func_name": "pass_meta_key",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_8_0_to_8_1",
+    "package": "click",
+    "rel_file": "decorators.py",
+    "func_name": "pass_obj",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_8_0_to_8_1",
+    "package": "click",
+    "rel_file": "decorators.py",
+    "func_name": "version_option",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_8_0_to_8_1",
+    "package": "click",
+    "rel_file": "shell_completion.py",
+    "func_name": "_is_incomplete_argument",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_8_0_to_8_1",
+    "package": "click",
+    "rel_file": "shell_completion.py",
+    "func_name": "_resolve_context",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_8_0_to_8_1",
+    "package": "click",
+    "rel_file": "shell_completion.py",
+    "func_name": "_resolve_incomplete",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_8_0_to_8_1",
+    "package": "click",
+    "rel_file": "shell_completion.py",
+    "func_name": "add_completion_class",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_8_0_to_8_1",
+    "package": "click",
+    "rel_file": "termui.py",
+    "func_name": "clear",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_8_0_to_8_1",
+    "package": "click",
+    "rel_file": "termui.py",
+    "func_name": "prompt",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_8_0_to_8_1",
+    "package": "click",
+    "rel_file": "testing.py",
+    "func_name": "make_input_stream",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_8_0_to_8_1",
+    "package": "click",
+    "rel_file": "utils.py",
+    "func_name": "_expand_args",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_8_0_to_8_1",
+    "package": "click",
+    "rel_file": "utils.py",
+    "func_name": "echo",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_8_0_to_8_1",
+    "package": "click",
+    "rel_file": "utils.py",
+    "func_name": "format_filename",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_8_0_to_8_1",
+    "package": "click",
+    "rel_file": "utils.py",
+    "func_name": "make_str",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_8_0_to_8_1",
+    "package": "click",
+    "rel_file": "utils.py",
+    "func_name": "open_file",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_8_0_to_8_1",
+    "package": "click",
+    "rel_file": "utils.py",
+    "func_name": "safecall",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_0_to_2_1",
+    "package": "werkzeug",
+    "rel_file": "_internal.py",
+    "func_name": "_easteregg",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_0_to_2_1",
+    "package": "werkzeug",
+    "rel_file": "_reloader.py",
+    "func_name": "_find_stat_paths",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_0_to_2_1",
+    "package": "werkzeug",
+    "rel_file": "_reloader.py",
+    "func_name": "_get_args_for_reloading",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_0_to_2_1",
+    "package": "werkzeug",
+    "rel_file": "_reloader.py",
+    "func_name": "_iter_module_paths",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_0_to_2_1",
+    "package": "werkzeug",
+    "rel_file": "debug/repr.py",
+    "func_name": "_add_subclass_info",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_0_to_2_1",
+    "package": "werkzeug",
+    "rel_file": "security.py",
+    "func_name": "safe_join",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_0_to_2_1",
+    "package": "werkzeug",
+    "rel_file": "serving.py",
+    "func_name": "make_server",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_0_to_2_1",
+    "package": "werkzeug",
+    "rel_file": "serving.py",
+    "func_name": "run_simple",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_0_to_2_1",
+    "package": "werkzeug",
+    "rel_file": "testapp.py",
+    "func_name": "render_testapp",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_0_to_2_1",
+    "package": "werkzeug",
+    "rel_file": "utils.py",
+    "func_name": "redirect",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_3_to_3_0",
+    "package": "werkzeug",
+    "rel_file": "datastructures/headers.py",
+    "func_name": "_str_header_value",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_3_to_3_0",
+    "package": "werkzeug",
+    "rel_file": "security.py",
+    "func_name": "_hash_internal",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_3_to_3_0",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "_make_unquote_part",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_3_0_to_3_1",
+    "package": "jinja2",
+    "rel_file": "async_utils.py",
+    "func_name": "async_variant",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_3_0_to_3_1",
+    "package": "jinja2",
+    "rel_file": "debug.py",
+    "func_name": "rewrite_traceback_stack",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_3_0_to_3_1",
+    "package": "jinja2",
+    "rel_file": "nativetypes.py",
+    "func_name": "native_concat",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_0_to_2_1",
+    "package": "flask",
+    "rel_file": "cli.py",
+    "func_name": "_validate_key",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_0_to_2_1",
+    "package": "flask",
+    "rel_file": "cli.py",
+    "func_name": "load_dotenv",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_0_to_2_1",
+    "package": "flask",
+    "rel_file": "cli.py",
+    "func_name": "main",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_0_to_2_1",
+    "package": "flask",
+    "rel_file": "ctx.py",
+    "func_name": "copy_current_request_context",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_0_to_2_1",
+    "package": "flask",
+    "rel_file": "debughelpers.py",
+    "func_name": "attach_enctype_error_multidict",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_0_to_2_1",
+    "package": "flask",
+    "rel_file": "helpers.py",
+    "func_name": "_prepare_send_file_kwargs",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_0_to_2_1",
+    "package": "flask",
+    "rel_file": "helpers.py",
+    "func_name": "send_from_directory",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_0_to_2_1",
+    "package": "flask",
+    "rel_file": "json/__init__.py",
+    "func_name": "dump",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_0_to_2_1",
+    "package": "flask",
+    "rel_file": "json/__init__.py",
+    "func_name": "dumps",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_0_to_2_1",
+    "package": "flask",
+    "rel_file": "json/__init__.py",
+    "func_name": "load",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_0_to_2_1",
+    "package": "flask",
+    "rel_file": "json/__init__.py",
+    "func_name": "loads",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_0_to_2_1",
+    "package": "flask",
+    "rel_file": "scaffold.py",
+    "func_name": "find_package",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_0_to_2_1",
+    "package": "flask",
+    "rel_file": "templating.py",
+    "func_name": "render_template",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_0_to_2_1",
+    "package": "flask",
+    "rel_file": "templating.py",
+    "func_name": "render_template_string",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_2_to_3_0",
+    "package": "flask",
+    "rel_file": "__init__.py",
+    "func_name": "__getattr__",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_2_to_3_0",
+    "package": "flask",
+    "rel_file": "cli.py",
+    "func_name": "get_version",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_2_to_3_0",
+    "package": "flask",
+    "rel_file": "cli.py",
+    "func_name": "routes_command",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_2_to_3_0",
+    "package": "flask",
+    "rel_file": "debughelpers.py",
+    "func_name": "explain_template_loading_attempts",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_2_to_3_0",
+    "package": "flask",
+    "rel_file": "helpers.py",
+    "func_name": "flash",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_2_to_3_0",
+    "package": "flask",
+    "rel_file": "helpers.py",
+    "func_name": "get_debug_flag",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_2_to_3_0",
+    "package": "flask",
+    "rel_file": "helpers.py",
+    "func_name": "get_root_path",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_2_to_3_0",
+    "package": "flask",
+    "rel_file": "templating.py",
+    "func_name": "_render",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_2_to_3_0",
+    "package": "flask",
+    "rel_file": "templating.py",
+    "func_name": "_stream",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "connection.py",
+    "func_name": "_get_default_user_agent",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "connectionpool.py",
+    "func_name": "_normalize_host",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "connectionpool.py",
+    "func_name": "connection_from_url",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "contrib/_securetransport/bindings.py",
+    "func_name": "load_cdll",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "contrib/_securetransport/low_level.py",
+    "func_name": "_assert_no_error",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "contrib/_securetransport/low_level.py",
+    "func_name": "_create_cfstring_array",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "contrib/_securetransport/low_level.py",
+    "func_name": "_load_client_cert_chain",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "contrib/pyopenssl.py",
+    "func_name": "_dnsname_to_stdlib",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "contrib/pyopenssl.py",
+    "func_name": "extract_from_urllib3",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "contrib/pyopenssl.py",
+    "func_name": "get_subj_alt_name",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "contrib/pyopenssl.py",
+    "func_name": "inject_into_urllib3",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "contrib/securetransport.py",
+    "func_name": "_read_callback",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "contrib/securetransport.py",
+    "func_name": "_write_callback",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "contrib/securetransport.py",
+    "func_name": "extract_from_urllib3",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "contrib/securetransport.py",
+    "func_name": "inject_into_urllib3",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "fields.py",
+    "func_name": "format_header_param_html5",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "fields.py",
+    "func_name": "format_header_param_rfc2231",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "filepost.py",
+    "func_name": "choose_boundary",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "filepost.py",
+    "func_name": "encode_multipart_formdata",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "filepost.py",
+    "func_name": "iter_field_objects",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "poolmanager.py",
+    "func_name": "_default_key_normalizer",
+    "reason": "not self-contained in new version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "response.py",
+    "func_name": "_get_decoder",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "util/connection.py",
+    "func_name": "_has_ipv6",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "util/connection.py",
+    "func_name": "is_connection_dropped",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "util/request.py",
+    "func_name": "make_headers",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "util/request.py",
+    "func_name": "rewind_body",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "util/request.py",
+    "func_name": "set_file_position",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "util/response.py",
+    "func_name": "assert_header_parsing",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "util/response.py",
+    "func_name": "is_response_to_head",
+    "reason": "not self-contained in new version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "util/ssl_.py",
+    "func_name": "_is_key_file_encrypted",
+    "reason": "calls forbidden/unsafe builtin open"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "util/ssl_.py",
+    "func_name": "_ssl_wrap_socket_impl",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "util/ssl_.py",
+    "func_name": "assert_fingerprint",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "util/ssl_.py",
+    "func_name": "is_ipaddress",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "util/ssl_.py",
+    "func_name": "resolve_ssl_version",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "util/ssl_.py",
+    "func_name": "ssl_wrap_socket",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "util/ssl_match_hostname.py",
+    "func_name": "_dnsname_match",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "util/ssl_match_hostname.py",
+    "func_name": "_ipaddress_match",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "util/url.py",
+    "func_name": "_encode_target",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "util/url.py",
+    "func_name": "_idna_encode",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "util/url.py",
+    "func_name": "_normalize_host",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "util/url.py",
+    "func_name": "parse_url",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "util/wait.py",
+    "func_name": "_have_working_poll",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "util/wait.py",
+    "func_name": "poll_wait_for_socket",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_26_to_2_0",
+    "package": "urllib3",
+    "rel_file": "util/wait.py",
+    "func_name": "select_wait_for_socket",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "_compat.py",
+    "func_name": "_is_jupyter_kernel_output",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "_compat.py",
+    "func_name": "_make_cached_stream_func",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "_compat.py",
+    "func_name": "_wrap_io_open",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "_compat.py",
+    "func_name": "open_stream",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "_termui_impl.py",
+    "func_name": "_pipepager",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "_termui_impl.py",
+    "func_name": "_tempfilepager",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "_termui_impl.py",
+    "func_name": "_translate_ch_to_exc",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "_termui_impl.py",
+    "func_name": "open_url",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "_termui_impl.py",
+    "func_name": "pager",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "_winconsole.py",
+    "func_name": "_get_text_stderr",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "_winconsole.py",
+    "func_name": "_get_text_stdin",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "_winconsole.py",
+    "func_name": "_get_text_stdout",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "_winconsole.py",
+    "func_name": "_get_windows_console_stream",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "_winconsole.py",
+    "func_name": "_is_console",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "core.py",
+    "func_name": "_check_multicommand",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "decorators.py",
+    "func_name": "_make_command",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "decorators.py",
+    "func_name": "group",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "decorators.py",
+    "func_name": "make_pass_decorator",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "decorators.py",
+    "func_name": "pass_context",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "decorators.py",
+    "func_name": "pass_obj",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "exceptions.py",
+    "func_name": "_join_param_hints",
+    "reason": "not self-contained in new version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "formatting.py",
+    "func_name": "iter_rows",
+    "reason": "not self-contained in new version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "formatting.py",
+    "func_name": "join_options",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "globals.py",
+    "func_name": "get_current_context",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "globals.py",
+    "func_name": "resolve_color_default",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "parser.py",
+    "func_name": "_unpack_args",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "parser.py",
+    "func_name": "normalize_opt",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "parser.py",
+    "func_name": "split_arg_string",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "termui.py",
+    "func_name": "_build_prompt",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "termui.py",
+    "func_name": "confirm",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "termui.py",
+    "func_name": "echo_via_pager",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "termui.py",
+    "func_name": "edit",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "termui.py",
+    "func_name": "get_terminal_size",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "termui.py",
+    "func_name": "getchar",
+    "reason": "not self-contained in new version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "termui.py",
+    "func_name": "prompt",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "termui.py",
+    "func_name": "secho",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "testing.py",
+    "func_name": "make_input_stream",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "types.py",
+    "func_name": "convert_type",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "utils.py",
+    "func_name": "echo",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "utils.py",
+    "func_name": "format_filename",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "utils.py",
+    "func_name": "get_app_dir",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "utils.py",
+    "func_name": "get_binary_stream",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "utils.py",
+    "func_name": "get_os_args",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "utils.py",
+    "func_name": "get_text_stream",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "utils.py",
+    "func_name": "make_str",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "utils.py",
+    "func_name": "open_file",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "click_7_1_to_8_0",
+    "package": "click",
+    "rel_file": "utils.py",
+    "func_name": "safecall",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "compiler.py",
+    "func_name": "generate",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "compiler.py",
+    "func_name": "has_safe_repr",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "compiler.py",
+    "func_name": "optimizeconst",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "debug.py",
+    "func_name": "fake_traceback",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "debug.py",
+    "func_name": "get_template_locals",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "debug.py",
+    "func_name": "rewrite_traceback_stack",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "environment.py",
+    "func_name": "copy_cache",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "environment.py",
+    "func_name": "get_spontaneous_environment",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "environment.py",
+    "func_name": "load_extensions",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "ext.py",
+    "func_name": "_make_new_gettext",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "ext.py",
+    "func_name": "_make_new_ngettext",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "ext.py",
+    "func_name": "babel_extract",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "_prepare_attribute_parts",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "contextfilter",
+    "reason": "not self-contained in new version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "do_attr",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "do_capitalize",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "do_center",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "do_filesizeformat",
+    "reason": "not self-contained in new version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "do_forceescape",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "do_format",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "do_int",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "do_lower",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "do_mark_unsafe",
+    "reason": "not self-contained in old version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "do_replace",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "do_reverse",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "do_round",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "do_striptags",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "do_title",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "do_tojson",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "do_trim",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "do_truncate",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "do_upper",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "do_urlencode",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "do_wordcount",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "do_wordwrap",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "environmentfilter",
+    "reason": "not self-contained in new version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "evalcontextfilter",
+    "reason": "not self-contained in new version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "ignore_case",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "make_attrgetter",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "filters.py",
+    "func_name": "make_multi_attrgetter",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "lexer.py",
+    "func_name": "get_lexer",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "loaders.py",
+    "func_name": "split_template_path",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "meta.py",
+    "func_name": "find_referenced_templates",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "nodes.py",
+    "func_name": "args_as_const",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "optimizer.py",
+    "func_name": "optimize",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "runtime.py",
+    "func_name": "markup_join",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "runtime.py",
+    "func_name": "unicode_join",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "sandbox.py",
+    "func_name": "inspect_format_method",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "sandbox.py",
+    "func_name": "is_internal_attribute",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "sandbox.py",
+    "func_name": "safe_range",
+    "reason": "not self-contained in old version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "tests.py",
+    "func_name": "test_integer",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "tests.py",
+    "func_name": "test_lower",
+    "reason": "not self-contained in old version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "tests.py",
+    "func_name": "test_number",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "tests.py",
+    "func_name": "test_string",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "tests.py",
+    "func_name": "test_upper",
+    "reason": "not self-contained in old version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "utils.py",
+    "func_name": "clear_caches",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "utils.py",
+    "func_name": "contextfunction",
+    "reason": "not self-contained in new version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "utils.py",
+    "func_name": "environmentfunction",
+    "reason": "not self-contained in new version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "utils.py",
+    "func_name": "evalcontextfunction",
+    "reason": "not self-contained in new version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "utils.py",
+    "func_name": "generate_lorem_ipsum",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "utils.py",
+    "func_name": "object_type_repr",
+    "reason": "not self-contained in new version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "utils.py",
+    "func_name": "select_autoescape",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "jinja2_2_11_to_3_0",
+    "package": "jinja2",
+    "rel_file": "utils.py",
+    "func_name": "unicode_urlencode",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "app.py",
+    "func_name": "_make_timedelta",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "cli.py",
+    "func_name": "_validate_key",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "cli.py",
+    "func_name": "find_app_by_string",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "cli.py",
+    "func_name": "find_best_app",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "cli.py",
+    "func_name": "get_version",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "cli.py",
+    "func_name": "load_dotenv",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "cli.py",
+    "func_name": "locate_app",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "cli.py",
+    "func_name": "run_command",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "cli.py",
+    "func_name": "shell_command",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "cli.py",
+    "func_name": "show_server_banner",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "ctx.py",
+    "func_name": "after_this_request",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "ctx.py",
+    "func_name": "copy_current_request_context",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "debughelpers.py",
+    "func_name": "_dump_loader_info",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "debughelpers.py",
+    "func_name": "attach_enctype_error_multidict",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "debughelpers.py",
+    "func_name": "explain_ignored_app_run",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "debughelpers.py",
+    "func_name": "explain_template_loading_attempts",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "helpers.py",
+    "func_name": "get_root_path",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "helpers.py",
+    "func_name": "is_ip",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "helpers.py",
+    "func_name": "safe_join",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "helpers.py",
+    "func_name": "stream_with_context",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "helpers.py",
+    "func_name": "total_seconds",
+    "reason": "not self-contained in new version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "helpers.py",
+    "func_name": "url_for",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "json/__init__.py",
+    "func_name": "_dump_arg_defaults",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "json/__init__.py",
+    "func_name": "_load_arg_defaults",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "json/__init__.py",
+    "func_name": "dump",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "json/__init__.py",
+    "func_name": "dumps",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "json/__init__.py",
+    "func_name": "htmlsafe_dump",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "json/__init__.py",
+    "func_name": "htmlsafe_dumps",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "json/__init__.py",
+    "func_name": "jsonify",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "json/__init__.py",
+    "func_name": "load",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "json/__init__.py",
+    "func_name": "loads",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_1_1_to_2_0",
+    "package": "flask",
+    "rel_file": "logging.py",
+    "func_name": "create_logger",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "httpx_0_23_to_0_24",
+    "package": "httpx",
+    "rel_file": "_utils.py",
+    "func_name": "get_environment_proxies",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "starlette_0_27_to_0_36",
+    "package": "starlette",
+    "rel_file": "middleware/wsgi.py",
+    "func_name": "build_environ",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "starlette_0_27_to_0_36",
+    "package": "starlette",
+    "rel_file": "routing.py",
+    "func_name": "request_response",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "starlette_0_27_to_0_36",
+    "package": "starlette",
+    "rel_file": "routing.py",
+    "func_name": "websocket_session",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_21_3_to_23_2",
+    "package": "packaging",
+    "rel_file": "_manylinux.py",
+    "func_name": "_glibc_version_string_confstr",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_21_3_to_23_2",
+    "package": "packaging",
+    "rel_file": "_manylinux.py",
+    "func_name": "_parse_glibc_version",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_21_3_to_23_2",
+    "package": "packaging",
+    "rel_file": "_musllinux.py",
+    "func_name": "_get_musl_version",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_21_3_to_23_2",
+    "package": "packaging",
+    "rel_file": "markers.py",
+    "func_name": "_eval_op",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_21_3_to_23_2",
+    "package": "packaging",
+    "rel_file": "markers.py",
+    "func_name": "_evaluate_markers",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_21_3_to_23_2",
+    "package": "packaging",
+    "rel_file": "tags.py",
+    "func_name": "_generic_abi",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_21_3_to_23_2",
+    "package": "packaging",
+    "rel_file": "tags.py",
+    "func_name": "_linux_platforms",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_21_3_to_23_2",
+    "package": "packaging",
+    "rel_file": "tags.py",
+    "func_name": "generic_tags",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_21_3_to_23_2",
+    "package": "packaging",
+    "rel_file": "tags.py",
+    "func_name": "mac_platforms",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_21_3_to_23_2",
+    "package": "packaging",
+    "rel_file": "tags.py",
+    "func_name": "sys_tags",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_21_3_to_23_2",
+    "package": "packaging",
+    "rel_file": "utils.py",
+    "func_name": "parse_sdist_filename",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_21_3_to_23_2",
+    "package": "packaging",
+    "rel_file": "utils.py",
+    "func_name": "parse_wheel_filename",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_21_3_to_23_2",
+    "package": "packaging",
+    "rel_file": "version.py",
+    "func_name": "parse",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "_cmp.py",
+    "func_name": "_make_operator",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "_cmp.py",
+    "func_name": "cmp_using",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "_config.py",
+    "func_name": "set_run_validators",
+    "reason": "uses global/nonlocal"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "_funcs.py",
+    "func_name": "_asdict_anything",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "_funcs.py",
+    "func_name": "asdict",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "_funcs.py",
+    "func_name": "assoc",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "_funcs.py",
+    "func_name": "astuple",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "_funcs.py",
+    "func_name": "has",
+    "reason": "not self-contained in new version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "_make.py",
+    "func_name": "_assign",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "_make.py",
+    "func_name": "_determine_attrib_eq_order",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "_make.py",
+    "func_name": "_generate_unique_filename",
+    "reason": "uses dunder attribute __module__"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "_make.py",
+    "func_name": "_make_attr_tuple_class",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "_make.py",
+    "func_name": "_make_eq",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "_make.py",
+    "func_name": "_make_hash",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "_make.py",
+    "func_name": "_transform_attrs",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "_make.py",
+    "func_name": "fields",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "_make.py",
+    "func_name": "fields_dict",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "_make.py",
+    "func_name": "pipe",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "converters.py",
+    "func_name": "default_if_none",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "converters.py",
+    "func_name": "optional",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "filters.py",
+    "func_name": "_split_what",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "filters.py",
+    "func_name": "exclude",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "filters.py",
+    "func_name": "include",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "validators.py",
+    "func_name": "deep_iterable",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "validators.py",
+    "func_name": "matches_re",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "validators.py",
+    "func_name": "optional",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "validators.py",
+    "func_name": "provides",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_25_to_1_26",
+    "package": "urllib3",
+    "rel_file": "connection.py",
+    "func_name": "_match_hostname",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_25_to_1_26",
+    "package": "urllib3",
+    "rel_file": "contrib/_securetransport/low_level.py",
+    "func_name": "_cert_array_from_pem",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_25_to_1_26",
+    "package": "urllib3",
+    "rel_file": "contrib/pyopenssl.py",
+    "func_name": "get_subj_alt_name",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_25_to_1_26",
+    "package": "urllib3",
+    "rel_file": "packages/six.py",
+    "func_name": "ensure_binary",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_25_to_1_26",
+    "package": "urllib3",
+    "rel_file": "packages/six.py",
+    "func_name": "ensure_str",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_25_to_1_26",
+    "package": "urllib3",
+    "rel_file": "packages/six.py",
+    "func_name": "with_metaclass",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_25_to_1_26",
+    "package": "urllib3",
+    "rel_file": "util/connection.py",
+    "func_name": "create_connection",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_25_to_1_26",
+    "package": "urllib3",
+    "rel_file": "util/response.py",
+    "func_name": "assert_header_parsing",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_25_to_1_26",
+    "package": "urllib3",
+    "rel_file": "util/ssl_.py",
+    "func_name": "create_urllib3_context",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_25_to_1_26",
+    "package": "urllib3",
+    "rel_file": "util/url.py",
+    "func_name": "_idna_encode",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "urllib3_1_25_to_1_26",
+    "package": "urllib3",
+    "rel_file": "util/url.py",
+    "func_name": "parse_url",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "_internal.py",
+    "func_name": "_cookie_parse_impl",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "_internal.py",
+    "func_name": "_cookie_quote",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "_internal.py",
+    "func_name": "_decode_idna",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "_internal.py",
+    "func_name": "_easteregg",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "_internal.py",
+    "func_name": "_encode_idna",
+    "reason": "not self-contained in old version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "_internal.py",
+    "func_name": "_get_environ",
+    "reason": "not self-contained in new version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "_internal.py",
+    "func_name": "_log",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "_internal.py",
+    "func_name": "_parse_signature",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "_reloader.py",
+    "func_name": "_find_common_roots",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "_reloader.py",
+    "func_name": "_get_args_for_reloading",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "_reloader.py",
+    "func_name": "ensure_echo_on",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "datastructures.py",
+    "func_name": "_options_header_vkw",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "datastructures.py",
+    "func_name": "_unicodify_header_value",
+    "reason": "not self-contained in old version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "datastructures.py",
+    "func_name": "cache_property",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "datastructures.py",
+    "func_name": "csp_property",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "datastructures.py",
+    "func_name": "is_immutable",
+    "reason": "uses dunder attribute __name__"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "datastructures.py",
+    "func_name": "iter_multi_items",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "debug/__init__.py",
+    "func_name": "get_machine_id",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "debug/__init__.py",
+    "func_name": "get_pin_and_cookie_name",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "debug/__init__.py",
+    "func_name": "hash_pin",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "debug/repr.py",
+    "func_name": "_add_subclass_info",
+    "reason": "not self-contained in new version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "debug/tbtools.py",
+    "func_name": "get_current_traceback",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "exceptions.py",
+    "func_name": "_find_exceptions",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "exceptions.py",
+    "func_name": "abort",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "filesystem.py",
+    "func_name": "get_filesystem_encoding",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "formparser.py",
+    "func_name": "_line_parse",
+    "reason": "not self-contained in new version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "formparser.py",
+    "func_name": "exhaust_stream",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "formparser.py",
+    "func_name": "parse_multipart_headers",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "cookie_date",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "dump_age",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "dump_cookie",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "dump_csp_header",
+    "reason": "not self-contained in old version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "dump_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "dump_options_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "generate_etag",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "http_date",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "is_resource_modified",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_accept_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_authorization_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_cache_control_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_content_range_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_cookie",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_csp_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_date",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_dict_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_etags",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_if_range_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_options_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_range_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_set_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_www_authenticate_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "quote_header_value",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "remove_entity_headers",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "routing.py",
+    "func_name": "_prefix_names",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "routing.py",
+    "func_name": "_pythonize",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "routing.py",
+    "func_name": "parse_rule",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "security.py",
+    "func_name": "_hash_internal",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "security.py",
+    "func_name": "check_password_hash",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "security.py",
+    "func_name": "gen_salt",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "security.py",
+    "func_name": "pbkdf2_bin",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "security.py",
+    "func_name": "pbkdf2_hex",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "security.py",
+    "func_name": "safe_str_cmp",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "serving.py",
+    "func_name": "generate_adhoc_ssl_pair",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "serving.py",
+    "func_name": "is_ssl_error",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "serving.py",
+    "func_name": "load_ssl_context",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "serving.py",
+    "func_name": "main",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "serving.py",
+    "func_name": "make_ssl_devcert",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "serving.py",
+    "func_name": "run_with_reloader",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "test.py",
+    "func_name": "_iter_data",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "test.py",
+    "func_name": "run_wsgi_app",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "testapp.py",
+    "func_name": "iter_sys_path",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "testapp.py",
+    "func_name": "render_testapp",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "_codec_error_url_quote",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "_make_fast_url_quote",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "_unquote_to_bytes",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "iri_to_uri",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "uri_to_iri",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "url_fix",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "url_join",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "url_parse",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "url_quote",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "url_unparse",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "url_unquote_plus",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "utils.py",
+    "func_name": "append_slash_redirect",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "utils.py",
+    "func_name": "bind_arguments",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "utils.py",
+    "func_name": "detect_utf_encoding",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "utils.py",
+    "func_name": "escape",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "utils.py",
+    "func_name": "find_modules",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "utils.py",
+    "func_name": "format_string",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "utils.py",
+    "func_name": "import_string",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "utils.py",
+    "func_name": "invalidate_cached_property",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "utils.py",
+    "func_name": "redirect",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "utils.py",
+    "func_name": "secure_filename",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "utils.py",
+    "func_name": "unescape",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "utils.py",
+    "func_name": "validate_arguments",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "wsgi.py",
+    "func_name": "_make_chunk_iter",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "wsgi.py",
+    "func_name": "extract_path_info",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "wsgi.py",
+    "func_name": "get_content_length",
+    "reason": "not self-contained in new version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "wsgi.py",
+    "func_name": "get_current_url",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "wsgi.py",
+    "func_name": "get_host",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "wsgi.py",
+    "func_name": "get_input_stream",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "wsgi.py",
+    "func_name": "get_path_info",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "wsgi.py",
+    "func_name": "get_query_string",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "wsgi.py",
+    "func_name": "get_script_name",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "wsgi.py",
+    "func_name": "make_chunk_iter",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "wsgi.py",
+    "func_name": "make_line_iter",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "wsgi.py",
+    "func_name": "peek_path_info",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_1_0_to_2_0",
+    "package": "werkzeug",
+    "rel_file": "wsgi.py",
+    "func_name": "pop_path_info",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_1_to_2_2",
+    "package": "werkzeug",
+    "rel_file": "_internal.py",
+    "func_name": "_cookie_parse_impl",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_1_to_2_2",
+    "package": "werkzeug",
+    "rel_file": "debug/__init__.py",
+    "func_name": "get_pin_and_cookie_name",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_1_to_2_2",
+    "package": "werkzeug",
+    "rel_file": "debug/tbtools.py",
+    "func_name": "_process_traceback",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_1_to_2_2",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "dump_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_1_to_2_2",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "dump_options_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_1_to_2_2",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "is_resource_modified",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_1_to_2_2",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_content_range_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_1_to_2_2",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_cookie",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_1_to_2_2",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_range_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_1_to_2_2",
+    "package": "werkzeug",
+    "rel_file": "serving.py",
+    "func_name": "run_simple",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_1_to_2_2",
+    "package": "werkzeug",
+    "rel_file": "test.py",
+    "func_name": "stream_encode_multipart",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_1_to_2_2",
+    "package": "werkzeug",
+    "rel_file": "testapp.py",
+    "func_name": "render_testapp",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_1_to_2_2",
+    "package": "werkzeug",
+    "rel_file": "utils.py",
+    "func_name": "redirect",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_1_to_2_2",
+    "package": "werkzeug",
+    "rel_file": "utils.py",
+    "func_name": "secure_filename",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_1_to_2_2",
+    "package": "werkzeug",
+    "rel_file": "wsgi.py",
+    "func_name": "extract_path_info",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_1_to_2_2",
+    "package": "werkzeug",
+    "rel_file": "wsgi.py",
+    "func_name": "get_content_length",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_1_to_2_2",
+    "package": "werkzeug",
+    "rel_file": "wsgi.py",
+    "func_name": "get_query_string",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_1_to_2_2",
+    "package": "werkzeug",
+    "rel_file": "wsgi.py",
+    "func_name": "get_script_name",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_1_to_2_2",
+    "package": "werkzeug",
+    "rel_file": "wsgi.py",
+    "func_name": "peek_path_info",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_1_to_2_2",
+    "package": "werkzeug",
+    "rel_file": "wsgi.py",
+    "func_name": "pop_path_info",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "_internal.py",
+    "func_name": "_decode_idna",
+    "reason": "not self-contained in old version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "_reloader.py",
+    "func_name": "_get_args_for_reloading",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "dump_options_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_accept_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_authorization_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_content_range_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_list_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_options_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_range_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "http.py",
+    "func_name": "parse_www_authenticate_header",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "sansio/utils.py",
+    "func_name": "get_current_url",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "sansio/utils.py",
+    "func_name": "host_is_trusted",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "security.py",
+    "func_name": "_hash_internal",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "security.py",
+    "func_name": "check_password_hash",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "security.py",
+    "func_name": "gen_salt",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "serving.py",
+    "func_name": "get_sockaddr",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "_codec_error_url_quote",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "url_decode",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "url_decode_stream",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "url_encode",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "url_encode_stream",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "url_fix",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "url_join",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "url_parse",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "url_quote",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "url_quote_plus",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "url_unparse",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "url_unquote",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "urls.py",
+    "func_name": "url_unquote_plus",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "utils.py",
+    "func_name": "redirect",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "utils.py",
+    "func_name": "secure_filename",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "utils.py",
+    "func_name": "send_file",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "utils.py",
+    "func_name": "send_from_directory",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "wsgi.py",
+    "func_name": "_make_chunk_iter",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "wsgi.py",
+    "func_name": "get_content_length",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "wsgi.py",
+    "func_name": "make_chunk_iter",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "werkzeug_2_2_to_2_3",
+    "package": "werkzeug",
+    "rel_file": "wsgi.py",
+    "func_name": "make_line_iter",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_1_to_2_2",
+    "package": "flask",
+    "rel_file": "cli.py",
+    "func_name": "find_best_app",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_1_to_2_2",
+    "package": "flask",
+    "rel_file": "cli.py",
+    "func_name": "load_dotenv",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_1_to_2_2",
+    "package": "flask",
+    "rel_file": "cli.py",
+    "func_name": "locate_app",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_1_to_2_2",
+    "package": "flask",
+    "rel_file": "cli.py",
+    "func_name": "shell_command",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_1_to_2_2",
+    "package": "flask",
+    "rel_file": "cli.py",
+    "func_name": "with_appcontext",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_1_to_2_2",
+    "package": "flask",
+    "rel_file": "ctx.py",
+    "func_name": "after_this_request",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_1_to_2_2",
+    "package": "flask",
+    "rel_file": "ctx.py",
+    "func_name": "copy_current_request_context",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_1_to_2_2",
+    "package": "flask",
+    "rel_file": "ctx.py",
+    "func_name": "has_app_context",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_1_to_2_2",
+    "package": "flask",
+    "rel_file": "ctx.py",
+    "func_name": "has_request_context",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_1_to_2_2",
+    "package": "flask",
+    "rel_file": "debughelpers.py",
+    "func_name": "explain_template_loading_attempts",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_1_to_2_2",
+    "package": "flask",
+    "rel_file": "helpers.py",
+    "func_name": "get_debug_flag",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_1_to_2_2",
+    "package": "flask",
+    "rel_file": "helpers.py",
+    "func_name": "get_env",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_1_to_2_2",
+    "package": "flask",
+    "rel_file": "helpers.py",
+    "func_name": "get_flashed_messages",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_1_to_2_2",
+    "package": "flask",
+    "rel_file": "helpers.py",
+    "func_name": "stream_with_context",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_1_to_2_2",
+    "package": "flask",
+    "rel_file": "json/__init__.py",
+    "func_name": "htmlsafe_dump",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_1_to_2_2",
+    "package": "flask",
+    "rel_file": "json/__init__.py",
+    "func_name": "htmlsafe_dumps",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_1_to_2_2",
+    "package": "flask",
+    "rel_file": "json/__init__.py",
+    "func_name": "jsonify",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_1_to_2_2",
+    "package": "flask",
+    "rel_file": "scaffold.py",
+    "func_name": "setupmethod",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_1_to_2_2",
+    "package": "flask",
+    "rel_file": "templating.py",
+    "func_name": "_default_template_ctx_processor",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_1_to_2_2",
+    "package": "flask",
+    "rel_file": "templating.py",
+    "func_name": "render_template",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "flask_2_1_to_2_2",
+    "package": "flask",
+    "rel_file": "templating.py",
+    "func_name": "render_template_string",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "httpx_0_24_to_0_27",
+    "package": "httpx",
+    "rel_file": "_main.py",
+    "func_name": "print_help",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "httpx_0_24_to_0_27",
+    "package": "httpx",
+    "rel_file": "_urlparse.py",
+    "func_name": "encode_host",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "httpx_0_24_to_0_27",
+    "package": "httpx",
+    "rel_file": "_urlparse.py",
+    "func_name": "normalize_path",
+    "reason": "not self-contained in old version"
+  },
+  {
+    "pair_id": "httpx_0_24_to_0_27",
+    "package": "httpx",
+    "rel_file": "_urlparse.py",
+    "func_name": "quote",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "httpx_0_24_to_0_27",
+    "package": "httpx",
+    "rel_file": "_urlparse.py",
+    "func_name": "urlencode",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "httpx_0_24_to_0_27",
+    "package": "httpx",
+    "rel_file": "_urlparse.py",
+    "func_name": "urlparse",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "httpx_0_24_to_0_27",
+    "package": "httpx",
+    "rel_file": "_urlparse.py",
+    "func_name": "validate_path",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "httpx_0_24_to_0_27",
+    "package": "httpx",
+    "rel_file": "_utils.py",
+    "func_name": "get_environment_proxies",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_20_9_to_21_3",
+    "package": "packaging",
+    "rel_file": "markers.py",
+    "func_name": "_eval_op",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_20_9_to_21_3",
+    "package": "packaging",
+    "rel_file": "markers.py",
+    "func_name": "_evaluate_markers",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_20_9_to_21_3",
+    "package": "packaging",
+    "rel_file": "markers.py",
+    "func_name": "_format_marker",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_20_9_to_21_3",
+    "package": "packaging",
+    "rel_file": "markers.py",
+    "func_name": "_get_env",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_20_9_to_21_3",
+    "package": "packaging",
+    "rel_file": "markers.py",
+    "func_name": "default_environment",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_20_9_to_21_3",
+    "package": "packaging",
+    "rel_file": "tags.py",
+    "func_name": "_cpython_abis",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_20_9_to_21_3",
+    "package": "packaging",
+    "rel_file": "tags.py",
+    "func_name": "_generic_platforms",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_20_9_to_21_3",
+    "package": "packaging",
+    "rel_file": "tags.py",
+    "func_name": "_linux_platforms",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_20_9_to_21_3",
+    "package": "packaging",
+    "rel_file": "tags.py",
+    "func_name": "_py_interpreter_range",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_20_9_to_21_3",
+    "package": "packaging",
+    "rel_file": "tags.py",
+    "func_name": "compatible_tags",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_20_9_to_21_3",
+    "package": "packaging",
+    "rel_file": "tags.py",
+    "func_name": "interpreter_name",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_20_9_to_21_3",
+    "package": "packaging",
+    "rel_file": "utils.py",
+    "func_name": "canonicalize_version",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_20_9_to_21_3",
+    "package": "packaging",
+    "rel_file": "utils.py",
+    "func_name": "parse_sdist_filename",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "packaging_20_9_to_21_3",
+    "package": "packaging",
+    "rel_file": "utils.py",
+    "func_name": "parse_wheel_filename",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "more_itertools_8_14_to_10_2",
+    "package": "more_itertools",
+    "rel_file": "more.py",
+    "func_name": "_chunked_even_finite",
+    "reason": "not self-contained in new version"
+  },
+  {
+    "pair_id": "more_itertools_8_14_to_10_2",
+    "package": "more_itertools",
+    "rel_file": "more.py",
+    "func_name": "combination_index",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "more_itertools_8_14_to_10_2",
+    "package": "more_itertools",
+    "rel_file": "more.py",
+    "func_name": "duplicates_justseen",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "more_itertools_8_14_to_10_2",
+    "package": "more_itertools",
+    "rel_file": "more.py",
+    "func_name": "first",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "more_itertools_8_14_to_10_2",
+    "package": "more_itertools",
+    "rel_file": "more.py",
+    "func_name": "iterate",
+    "reason": "generator function"
+  },
+  {
+    "pair_id": "more_itertools_8_14_to_10_2",
+    "package": "more_itertools",
+    "rel_file": "more.py",
+    "func_name": "nth_permutation",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "more_itertools_8_14_to_10_2",
+    "package": "more_itertools",
+    "rel_file": "more.py",
+    "func_name": "split_after",
+    "reason": "generator function"
+  },
+  {
+    "pair_id": "more_itertools_8_14_to_10_2",
+    "package": "more_itertools",
+    "rel_file": "more.py",
+    "func_name": "unique_in_window",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "more_itertools_8_14_to_10_2",
+    "package": "more_itertools",
+    "rel_file": "more.py",
+    "func_name": "windowed",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "more_itertools_8_14_to_10_2",
+    "package": "more_itertools",
+    "rel_file": "more.py",
+    "func_name": "zip_broadcast",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "more_itertools_8_14_to_10_2",
+    "package": "more_itertools",
+    "rel_file": "recipes.py",
+    "func_name": "_pairwise",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "more_itertools_8_14_to_10_2",
+    "package": "more_itertools",
+    "rel_file": "recipes.py",
+    "func_name": "_zip_equal",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "more_itertools_8_14_to_10_2",
+    "package": "more_itertools",
+    "rel_file": "recipes.py",
+    "func_name": "before_and_after",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "more_itertools_8_14_to_10_2",
+    "package": "more_itertools",
+    "rel_file": "recipes.py",
+    "func_name": "convolve",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "more_itertools_8_14_to_10_2",
+    "package": "more_itertools",
+    "rel_file": "recipes.py",
+    "func_name": "grouper",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "more_itertools_8_14_to_10_2",
+    "package": "more_itertools",
+    "rel_file": "recipes.py",
+    "func_name": "partition",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "more_itertools_8_14_to_10_2",
+    "package": "more_itertools",
+    "rel_file": "recipes.py",
+    "func_name": "sliding_window",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "more_itertools_8_14_to_10_2",
+    "package": "more_itertools",
+    "rel_file": "recipes.py",
+    "func_name": "unique_justseen",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "rich_10_16_to_13_7",
+    "package": "rich",
+    "rel_file": "_wrap.py",
+    "func_name": "divide_line",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "rich_10_16_to_13_7",
+    "package": "rich",
+    "rel_file": "ansi.py",
+    "func_name": "_ansi_tokenize",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "rich_10_16_to_13_7",
+    "package": "rich",
+    "rel_file": "cells.py",
+    "func_name": "get_character_cell_size",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "rich_10_16_to_13_7",
+    "package": "rich",
+    "rel_file": "cells.py",
+    "func_name": "set_cell_size",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "rich_10_16_to_13_7",
+    "package": "rich",
+    "rel_file": "console.py",
+    "func_name": "_is_jupyter",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "rich_10_16_to_13_7",
+    "package": "rich",
+    "rel_file": "jupyter.py",
+    "func_name": "_render_segments",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "rich_10_16_to_13_7",
+    "package": "rich",
+    "rel_file": "jupyter.py",
+    "func_name": "display",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "rich_10_16_to_13_7",
+    "package": "rich",
+    "rel_file": "markup.py",
+    "func_name": "render",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "rich_10_16_to_13_7",
+    "package": "rich",
+    "rel_file": "pretty.py",
+    "func_name": "_get_attr_fields",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "rich_10_16_to_13_7",
+    "package": "rich",
+    "rel_file": "pretty.py",
+    "func_name": "_get_braces_for_array",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "rich_10_16_to_13_7",
+    "package": "rich",
+    "rel_file": "pretty.py",
+    "func_name": "_is_attr_object",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "rich_10_16_to_13_7",
+    "package": "rich",
+    "rel_file": "pretty.py",
+    "func_name": "is_expandable",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "rich_10_16_to_13_7",
+    "package": "rich",
+    "rel_file": "repr.py",
+    "func_name": "auto",
+    "reason": "not self-contained in either version"
+  },
+  {
+    "pair_id": "attrs_21_4_to_23_2",
+    "package": "attrs",
+    "rel_file": "_cmp.py",
+    "func_name": "_is_comparable_to",
+    "reason": "expects instance object with _requirements attribute (cannot pass JSON inputs)"
+  }
+]

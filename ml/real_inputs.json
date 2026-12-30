@@ -1,0 +1,86 @@
+{
+  "urllib3_1_26_to_2_0:util/url.py:_remove_path_dot_segments": {
+    "inputs": [
+      {"args": ["/a/b/c/./../../g"]},
+      {"args": ["/a/./b/../c/"]},
+      {"args": ["/../a"]},
+      {"args": ["a/b/.."]},
+      {"args": ["/."]},
+      {"args": [""]}
+    ]
+  },
+  "click_7_1_to_8_0:utils.py:make_default_short_help": {
+    "inputs": [
+      {"args": ["Short help text."]},
+      {"args": ["This is a very long help string that should definitely be truncated nicely at max length", 30]},
+      {"args": ["First paragraph.\n\nSecond paragraph."]},
+      {"args": ["\b\nParagraph with marker."]},
+      {"args": ["hello world foo bar", 11]},
+      {"args": [""]}
+    ]
+  },
+  "packaging_21_3_to_23_2:tags.py:_normalize_string": {
+    "inputs": [
+      {"args": ["foo.bar-baz"]},
+      {"args": ["foo bar"]},
+      {"args": ["a.b-c d"]},
+      {"args": [""]}
+    ]
+  },
+  "attrs_21_4_to_23_2:_cmp.py:_is_comparable_to": {
+    "skip": "expects instance object with _requirements attribute (cannot pass JSON inputs)"
+  },
+  "attrs_21_4_to_23_2:_make.py:_determine_attrs_eq_order": {
+    "inputs": [
+      {"args": [null, null, null, true]},
+      {"args": [null, false, false, true]},
+      {"args": [null, false, true, true]},
+      {"args": [true, null, null, true]},
+      {"args": [true, false, null, true]}
+    ]
+  },
+  "attrs_21_4_to_23_2:_make.py:_setattr": {
+    "inputs": [
+      {"args": ["x", "val", false]},
+      {"args": ["name", "v", true]},
+      {"args": ["", "", false]}
+    ]
+  },
+  "attrs_21_4_to_23_2:converters.py:to_bool": {
+    "inputs": [
+      {"args": [true]},
+      {"args": [false]},
+      {"args": ["yes"]},
+      {"args": ["NO"]},
+      {"args": [1]},
+      {"args": [0]},
+      {"args": ["maybe"]},
+      {"args": [[1, 2]]}
+    ]
+  },
+  "werkzeug_1_0_to_2_0:http.py:quote_etag": {
+    "inputs": [
+      {"args": ["abc", false]},
+      {"args": ["abc", true]},
+      {"args": ["", false]},
+      {"args": ["bad\"etag", false]}
+    ]
+  },
+  "werkzeug_1_0_to_2_0:utils.py:get_content_type": {
+    "inputs": [
+      {"args": ["text/plain", "utf-8"]},
+      {"args": ["application/javascript", "utf-8"]},
+      {"args": ["application/atom+xml", "utf-8"]},
+      {"args": ["image/png", "utf-8"]},
+      {"args": ["application/json", "utf-8"]}
+    ]
+  },
+  "werkzeug_2_1_to_2_2:serving.py:_ansi_style": {
+    "inputs": [
+      {"args": ["hello", "bold"]},
+      {"args": ["warn", "red", "bold"]},
+      {"args": ["plain"]},
+      {"args": ["", "cyan"]}
+    ]
+  }
+}

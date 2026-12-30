@@ -1,0 +1,10 @@
+candidate_id,pair_id,package,rel_file,func_name,lines_changed,changed_ast_nodes,constants_changed,operators_changed,comparisons_changed,control_flow_changed,calls_added,calls_removed,return_changed,change_reaches_return,size_ratio,changed,reason
+urllib3_1_26_to_2_0:util/url.py:_remove_path_dot_segments,urllib3_1_26_to_2_0,urllib3,util/url.py,_remove_path_dot_segments,2,6,0,0,0,0,0,0,0,0,1.0,0,same
+click_7_1_to_8_0:utils.py:make_default_short_help,click_7_1_to_8_0,click,utils.py,make_default_short_help,40,208,13,9,8,14,7,4,1,1,1.845528,1,return_mismatch
+packaging_21_3_to_23_2:tags.py:_normalize_string,packaging_21_3_to_23_2,packaging,tags.py,_normalize_string,2,9,2,0,0,0,1,0,1,1,1.3125,1,return_mismatch
+attrs_21_4_to_23_2:_make.py:_determine_attrs_eq_order,attrs_21_4_to_23_2,attrs,_make.py,_determine_attrs_eq_order,6,24,0,0,0,0,0,0,0,0,1.106383,0,same
+attrs_21_4_to_23_2:_make.py:_setattr,attrs_21_4_to_23_2,attrs,_make.py,_setattr,2,15,4,1,0,0,0,0,1,1,1.066667,0,same
+attrs_21_4_to_23_2:converters.py:to_bool,attrs_21_4_to_23_2,attrs,converters.py,to_bool,3,16,2,0,0,0,0,1,0,0,1.052632,0,same
+werkzeug_1_0_to_2_0:http.py:quote_etag,werkzeug_1_0_to_2_0,werkzeug,http.py,quote_etag,4,19,3,2,0,0,0,0,0,1,1.026316,0,same
+werkzeug_1_0_to_2_0:utils.py:get_content_type,werkzeug_1_0_to_2_0,werkzeug,utils.py,get_content_type,2,10,0,1,0,0,0,0,0,1,1.0,0,same
+werkzeug_2_1_to_2_2:serving.py:_ansi_style,werkzeug_2_1_to_2_2,werkzeug,serving.py,_ansi_style,4,14,0,1,0,1,0,0,1,1,1.255319,0,same
