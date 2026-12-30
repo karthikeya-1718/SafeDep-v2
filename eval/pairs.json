@@ -327,5 +327,214 @@
     "safe_calls": [
       "attrib(default=1)"
     ]
+  },
+  {
+    "id": "urllib3_1_25_to_1_26",
+    "group": "new",
+    "package": "urllib3",
+    "old_dir": "eval/cache/urllib3-1.25.11/urllib3",
+    "new_dir": "eval/cache/urllib3-1.26.18/urllib3",
+    "client_code": "from urllib3.packages.ssl_match_hostname._implementation import match_hostname\nfrom urllib3.util.ssl_ import ssl_wrap_socket\nmatch_hostname({}, 'example.com')\nssl_wrap_socket(None)\n",
+    "broken_calls": [
+      {
+        "func": "match_hostname",
+        "kind": "removal",
+        "call": "match_hostname({}, 'example.com')",
+        "expected": null,
+        "evidence": "urllib3/packages/ssl_match_hostname/_implementation.py: match_hostname removed in 1.26.18"
+      }
+    ],
+    "safe_calls": [
+      "ssl_wrap_socket(None)"
+    ]
+  },
+  {
+    "id": "werkzeug_1_0_to_2_0",
+    "group": "new",
+    "package": "werkzeug",
+    "old_dir": "eval/cache/Werkzeug-1.0.1/werkzeug",
+    "new_dir": "eval/cache/Werkzeug-2.0.3/werkzeug",
+    "client_code": "from werkzeug._compat import to_unicode\nfrom werkzeug.formparser import default_stream_factory\ns = to_unicode(b'hi')\nf = default_stream_factory(10, filename='a.txt', content_type='text/plain')\n",
+    "broken_calls": [
+      {
+        "func": "to_unicode",
+        "kind": "removal",
+        "call": "to_unicode(b'hi')",
+        "expected": null,
+        "evidence": "werkzeug/_compat.py: to_unicode removed in 2.0.3"
+      }
+    ],
+    "safe_calls": [
+      "default_stream_factory(10, filename='a.txt', content_type='text/plain')"
+    ]
+  },
+  {
+    "id": "werkzeug_2_1_to_2_2",
+    "group": "new",
+    "package": "werkzeug",
+    "old_dir": "eval/cache/Werkzeug-2.1.2/werkzeug",
+    "new_dir": "eval/cache/Werkzeug-2.2.3/werkzeug",
+    "client_code": "from werkzeug.routing import parse_converter_args\nfrom werkzeug.http import parse_options_header\na = parse_converter_args('1, 2')\nh = parse_options_header('text/html', multiple=True)\nh2 = parse_options_header('text/html')\n",
+    "broken_calls": [
+      {
+        "func": "parse_converter_args",
+        "kind": "removal",
+        "call": "parse_converter_args('1, 2')",
+        "expected": null,
+        "evidence": "werkzeug/routing.py: parse_converter_args removed in 2.2.3"
+      },
+      {
+        "func": "parse_options_header",
+        "kind": "signature",
+        "call": "parse_options_header('text/html', multiple=True)",
+        "expected": "parse_options_header('text/html')",
+        "evidence": "werkzeug/http.py: parse_options_header removed multiple param in 2.2.3"
+      }
+    ],
+    "safe_calls": [
+      "parse_options_header('text/html')"
+    ]
+  },
+  {
+    "id": "werkzeug_2_2_to_2_3",
+    "group": "new",
+    "package": "werkzeug",
+    "old_dir": "eval/cache/Werkzeug-2.2.3/werkzeug",
+    "new_dir": "eval/cache/werkzeug-2.3.8/werkzeug",
+    "client_code": "from werkzeug.datastructures import auth_property, cache_control_property\np1 = auth_property('realm')\np2 = cache_control_property('max_age', None, int)\n",
+    "broken_calls": [
+      {
+        "func": "auth_property",
+        "kind": "removal",
+        "call": "auth_property('realm')",
+        "expected": null,
+        "evidence": "werkzeug/datastructures.py: auth_property removed in 2.3.8"
+      },
+      {
+        "func": "cache_control_property",
+        "kind": "removal",
+        "call": "cache_control_property('max_age', None, int)",
+        "expected": null,
+        "evidence": "werkzeug/datastructures.py: cache_control_property removed in 2.3.8"
+      }
+    ],
+    "safe_calls": []
+  },
+  {
+    "id": "flask_2_1_to_2_2",
+    "group": "new",
+    "package": "flask",
+    "old_dir": "eval/cache/Flask-2.1.3/flask",
+    "new_dir": "eval/cache/Flask-2.2.5/flask",
+    "client_code": "from flask.debughelpers import explain_ignored_app_run\nfrom flask.cli import show_server_banner\nexplain_ignored_app_run()\nshow_server_banner('dev', True, 'app', False)\n",
+    "broken_calls": [
+      {
+        "func": "explain_ignored_app_run",
+        "kind": "removal",
+        "call": "explain_ignored_app_run()",
+        "expected": null,
+        "evidence": "flask/debughelpers.py: explain_ignored_app_run removed in 2.2.5"
+      },
+      {
+        "func": "show_server_banner",
+        "kind": "signature",
+        "call": "show_server_banner('dev', True, 'app', False)",
+        "expected": "show_server_banner(True, 'app')",
+        "evidence": "flask/cli.py: show_server_banner removed env and eager_loading in 2.2.5"
+      }
+    ],
+    "safe_calls": []
+  },
+  {
+    "id": "httpx_0_24_to_0_27",
+    "group": "new",
+    "package": "httpx",
+    "old_dir": "eval/cache/httpx-0.24.1/httpx",
+    "new_dir": "eval/cache/httpx-0.27.2/httpx",
+    "client_code": "from httpx._urlparse import is_safe, percent_encode\na = is_safe('abc')\nb = percent_encode(' ')\n",
+    "broken_calls": [
+      {
+        "func": "is_safe",
+        "kind": "removal",
+        "call": "is_safe('abc')",
+        "expected": null,
+        "evidence": "httpx/_urlparse.py: is_safe removed in 0.27.2"
+      },
+      {
+        "func": "percent_encode",
+        "kind": "removal",
+        "call": "percent_encode(' ')",
+        "expected": null,
+        "evidence": "httpx/_urlparse.py: percent_encode removed in 0.27.2"
+      }
+    ],
+    "safe_calls": []
+  },
+  {
+    "id": "packaging_20_9_to_21_3",
+    "group": "new",
+    "package": "packaging",
+    "old_dir": "eval/cache/packaging-20.9/packaging",
+    "new_dir": "eval/cache/packaging-21.3/packaging",
+    "client_code": "from packaging._compat import with_metaclass\nfrom packaging.tags import cpython_tags\nc = with_metaclass(type)\nt = list(cpython_tags())\n",
+    "broken_calls": [
+      {
+        "func": "with_metaclass",
+        "kind": "removal",
+        "call": "with_metaclass(type)",
+        "expected": null,
+        "evidence": "packaging/_compat.py: with_metaclass removed in 21.3"
+      }
+    ],
+    "safe_calls": [
+      "cpython_tags()"
+    ]
+  },
+  {
+    "id": "more_itertools_8_14_to_10_2",
+    "group": "new",
+    "package": "more_itertools",
+    "old_dir": "eval/cache/more_itertools-8.14.0/more_itertools",
+    "new_dir": "eval/cache/more_itertools-10.2.0/more_itertools",
+    "client_code": "from more_itertools.more import collate, chunked\nc = list(collate([1, 2], [3, 4]))\nk = list(chunked([1, 2, 3], 2))\n",
+    "broken_calls": [
+      {
+        "func": "collate",
+        "kind": "removal",
+        "call": "collate([1, 2], [3, 4])",
+        "expected": null,
+        "evidence": "more_itertools/more.py: collate removed in 10.2.0"
+      }
+    ],
+    "safe_calls": [
+      "chunked([1, 2, 3], 2)"
+    ]
+  },
+  {
+    "id": "rich_10_16_to_13_7",
+    "group": "new",
+    "package": "rich",
+    "old_dir": "eval/cache/rich-10.16.2/rich",
+    "new_dir": "eval/cache/rich-13.7.1/rich",
+    "client_code": "from rich.tabulate import tabulate_mapping\nfrom rich.cells import chop_cells, cell_len\nt = tabulate_mapping({'a': 1})\nc = chop_cells('hello', max_size=3)\nn = cell_len('hello')\n",
+    "broken_calls": [
+      {
+        "func": "tabulate_mapping",
+        "kind": "removal",
+        "call": "tabulate_mapping({'a': 1})",
+        "expected": null,
+        "evidence": "rich/tabulate.py: tabulate_mapping removed in 13.7.1"
+      },
+      {
+        "func": "chop_cells",
+        "kind": "signature",
+        "call": "chop_cells('hello', max_size=3)",
+        "expected": "chop_cells('hello', width=3)",
+        "evidence": "rich/cells.py: chop_cells renamed max_size to width in 13.7.1"
+      }
+    ],
+    "safe_calls": [
+      "cell_len('hello')"
+    ]
   }
 ]
