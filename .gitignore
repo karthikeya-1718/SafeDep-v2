@@ -4,8 +4,10 @@
 *.bak
 .safedep/
 safedep_diff_*.html
+eval/cache/
 .env
-safedep_diff_*.html.example
+safedep_diff_*.html
+eval/cache/.example
 __pycache__/
 *.py[cod]
 *$py.class

@@ -1,0 +1,331 @@
+[
+  {
+    "id": "click_8_0_to_8_1",
+    "group": "original",
+    "package": "click",
+    "old_dir": "eval/cache/click-8.0.4/click",
+    "new_dir": "eval/cache/click-8.1.7/click",
+    "client_code": "from click.termui import get_terminal_size\nfrom click.decorators import group\nsz = get_terminal_size()\ng = group(name='cli')\n",
+    "broken_calls": [
+      {
+        "func": "get_terminal_size",
+        "kind": "removal",
+        "call": "get_terminal_size()",
+        "expected": null,
+        "evidence": "click/termui.py: get_terminal_size() present in 8.0.4, removed in 8.1.7"
+      }
+    ],
+    "safe_calls": [
+      "group(name='cli')"
+    ]
+  },
+  {
+    "id": "werkzeug_2_0_to_2_1",
+    "group": "original",
+    "package": "werkzeug",
+    "old_dir": "eval/cache/Werkzeug-2.0.3/werkzeug",
+    "new_dir": "eval/cache/Werkzeug-2.1.2/werkzeug",
+    "client_code": "from werkzeug.urls import url_decode\nfrom werkzeug.datastructures import cache_property\nd = url_decode('a=1', decode_keys=True)\nc = cache_property('k', None, str)\nd2 = url_decode('a=1')\n",
+    "broken_calls": [
+      {
+        "func": "url_decode",
+        "kind": "signature",
+        "call": "url_decode('a=1', decode_keys=True)",
+        "expected": "url_decode('a=1')",
+        "evidence": "werkzeug/urls.py: url_decode removed 'decode_keys' parameter in 2.1.2"
+      },
+      {
+        "func": "cache_property",
+        "kind": "removal",
+        "call": "cache_property('k', None, str)",
+        "expected": null,
+        "evidence": "werkzeug/datastructures.py: cache_property removed in 2.1.2"
+      }
+    ],
+    "safe_calls": [
+      "url_decode('a=1')"
+    ]
+  },
+  {
+    "id": "werkzeug_2_3_to_3_0",
+    "group": "original",
+    "package": "werkzeug",
+    "old_dir": "eval/cache/werkzeug-2.3.8/werkzeug",
+    "new_dir": "eval/cache/werkzeug-3.0.1/werkzeug",
+    "client_code": "from werkzeug.http import dump_header, parse_authorization_header\nh = dump_header({'a': 'b'}, allow_token=True)\na = parse_authorization_header('Bearer x')\nh2 = dump_header({'a': 'b'})\n",
+    "broken_calls": [
+      {
+        "func": "dump_header",
+        "kind": "signature",
+        "call": "dump_header({'a': 'b'}, allow_token=True)",
+        "expected": "dump_header({'a': 'b'})",
+        "evidence": "werkzeug/http.py: dump_header removed 'allow_token' parameter in 3.0.1"
+      },
+      {
+        "func": "parse_authorization_header",
+        "kind": "removal",
+        "call": "parse_authorization_header('Bearer x')",
+        "expected": null,
+        "evidence": "werkzeug/http.py: parse_authorization_header removed in 3.0.1"
+      }
+    ],
+    "safe_calls": [
+      "dump_header({'a': 'b'})"
+    ]
+  },
+  {
+    "id": "jinja2_3_0_to_3_1",
+    "group": "original",
+    "package": "jinja2",
+    "old_dir": "eval/cache/Jinja2-3.0.3/jinja2",
+    "new_dir": "eval/cache/Jinja2-3.1.2/jinja2",
+    "client_code": "from jinja2.filters import contextfilter, environmentfilter, sync_do_groupby\nf1 = contextfilter(lambda ctx, v: v)\nf2 = environmentfilter(lambda env, v: v)\ng = sync_do_groupby(None, [], 'k')\n",
+    "broken_calls": [
+      {
+        "func": "contextfilter",
+        "kind": "removal",
+        "call": "contextfilter(lambda ctx, v: v)",
+        "expected": null,
+        "evidence": "jinja2/filters.py: contextfilter removed in 3.1.2"
+      },
+      {
+        "func": "environmentfilter",
+        "kind": "removal",
+        "call": "environmentfilter(lambda env, v: v)",
+        "expected": null,
+        "evidence": "jinja2/filters.py: environmentfilter removed in 3.1.2"
+      }
+    ],
+    "safe_calls": [
+      "sync_do_groupby(None, [], 'k')"
+    ]
+  },
+  {
+    "id": "flask_2_0_to_2_1",
+    "group": "original",
+    "package": "flask",
+    "old_dir": "eval/cache/Flask-2.0.3/flask",
+    "new_dir": "eval/cache/Flask-2.1.3/flask",
+    "client_code": "from flask.cli import find_best_app\nfrom flask.helpers import total_seconds\nimport datetime\na = find_best_app(None, object())\ns = total_seconds(datetime.timedelta(seconds=5))\n",
+    "broken_calls": [
+      {
+        "func": "find_best_app",
+        "kind": "signature",
+        "call": "find_best_app(None, object())",
+        "expected": "find_best_app(object())",
+        "evidence": "flask/cli.py: find_best_app removed leading 'script_info' parameter in 2.1.3"
+      },
+      {
+        "func": "total_seconds",
+        "kind": "removal",
+        "call": "total_seconds(datetime.timedelta(seconds=5))",
+        "expected": null,
+        "evidence": "flask/helpers.py: total_seconds removed in 2.1.3"
+      }
+    ],
+    "safe_calls": [
+      "datetime.timedelta(seconds=5)"
+    ]
+  },
+  {
+    "id": "flask_2_2_to_3_0",
+    "group": "original",
+    "package": "flask",
+    "old_dir": "eval/cache/Flask-2.2.5/flask",
+    "new_dir": "eval/cache/flask-3.0.0/flask",
+    "client_code": "from flask.json import dumps\nfrom flask.helpers import is_ip\ns1 = dumps({'x': 1}, app=None)\nip = is_ip('127.0.0.1')\ns2 = dumps({'x': 1})\n",
+    "broken_calls": [
+      {
+        "func": "dumps",
+        "kind": "signature",
+        "call": "dumps({'x': 1}, app=None)",
+        "expected": "dumps({'x': 1})",
+        "evidence": "flask/json/__init__.py: dumps removed kwonly 'app' parameter in 3.0.0"
+      },
+      {
+        "func": "is_ip",
+        "kind": "removal",
+        "call": "is_ip('127.0.0.1')",
+        "expected": null,
+        "evidence": "flask/helpers.py: is_ip removed in 3.0.0"
+      }
+    ],
+    "safe_calls": [
+      "dumps({'x': 1})"
+    ]
+  },
+  {
+    "id": "urllib3_1_26_to_2_0",
+    "group": "original",
+    "package": "urllib3",
+    "old_dir": "eval/cache/urllib3-1.26.18/urllib3",
+    "new_dir": "eval/cache/urllib3-2.0.7/urllib3",
+    "client_code": "from urllib3.contrib._appengine_environ import is_appengine\nfrom urllib3.util.ssl_ import create_urllib3_context\nflag = is_appengine()\nctx = create_urllib3_context()\n",
+    "broken_calls": [
+      {
+        "func": "is_appengine",
+        "kind": "removal",
+        "call": "is_appengine()",
+        "expected": null,
+        "evidence": "urllib3/contrib/_appengine_environ.py: is_appengine removed in 2.0.7"
+      }
+    ],
+    "safe_calls": [
+      "create_urllib3_context()"
+    ]
+  },
+  {
+    "id": "click_7_1_to_8_0",
+    "group": "new",
+    "package": "click",
+    "old_dir": "eval/cache/click-7.1.2/click",
+    "new_dir": "eval/cache/click-8.0.4/click",
+    "client_code": "from click._bashcomplete import bashcomplete\nfrom click.termui import style\nr = bashcomplete(None, 'app', '_APP', 'source')\ns = style('ok', fg='green')\n",
+    "broken_calls": [
+      {
+        "func": "bashcomplete",
+        "kind": "removal",
+        "call": "bashcomplete(None, 'app', '_APP', 'source')",
+        "expected": null,
+        "evidence": "click/_bashcomplete.py: bashcomplete removed in 8.0.4"
+      }
+    ],
+    "safe_calls": [
+      "style('ok', fg='green')"
+    ]
+  },
+  {
+    "id": "jinja2_2_11_to_3_0",
+    "group": "new",
+    "package": "jinja2",
+    "old_dir": "eval/cache/Jinja2-2.11.3/jinja2",
+    "new_dir": "eval/cache/Jinja2-3.0.3/jinja2",
+    "client_code": "from jinja2.filters import do_indent\nfrom jinja2._compat import with_metaclass\nx = do_indent('hi', width=2, indentfirst=True)\nc = with_metaclass(type)\ny = do_indent('hi', width=2)\n",
+    "broken_calls": [
+      {
+        "func": "do_indent",
+        "kind": "signature",
+        "call": "do_indent('hi', width=2, indentfirst=True)",
+        "expected": "do_indent('hi', width=2)",
+        "evidence": "jinja2/filters.py: do_indent removed 'indentfirst' parameter in 3.0.3"
+      },
+      {
+        "func": "with_metaclass",
+        "kind": "removal",
+        "call": "with_metaclass(type)",
+        "expected": null,
+        "evidence": "jinja2/_compat.py: with_metaclass removed in 3.0.3"
+      }
+    ],
+    "safe_calls": [
+      "do_indent('hi', width=2)"
+    ]
+  },
+  {
+    "id": "flask_1_1_to_2_0",
+    "group": "new",
+    "package": "flask",
+    "old_dir": "eval/cache/Flask-1.1.4/flask",
+    "new_dir": "eval/cache/Flask-2.0.3/flask",
+    "client_code": "from flask.app import setupmethod\nfrom flask.helpers import find_package\nd = setupmethod(lambda: None)\np = find_package('app')\n",
+    "broken_calls": [
+      {
+        "func": "setupmethod",
+        "kind": "removal",
+        "call": "setupmethod(lambda: None)",
+        "expected": null,
+        "evidence": "flask/app.py: setupmethod removed in 2.0.3"
+      },
+      {
+        "func": "find_package",
+        "kind": "removal",
+        "call": "find_package('app')",
+        "expected": null,
+        "evidence": "flask/helpers.py: find_package removed in 2.0.3"
+      }
+    ],
+    "safe_calls": [
+      "lambda: None"
+    ]
+  },
+  {
+    "id": "httpx_0_23_to_0_24",
+    "group": "new",
+    "package": "httpx",
+    "old_dir": "eval/cache/httpx-0.23.3/httpx",
+    "new_dir": "eval/cache/httpx-0.24.1/httpx",
+    "client_code": "from httpx._utils import get_logger\nfrom httpx import Client\nlg = get_logger('app')\nc = Client()\n",
+    "broken_calls": [
+      {
+        "func": "get_logger",
+        "kind": "removal",
+        "call": "get_logger('app')",
+        "expected": null,
+        "evidence": "httpx/_utils.py: get_logger removed in 0.24.1"
+      }
+    ],
+    "safe_calls": [
+      "Client()"
+    ]
+  },
+  {
+    "id": "starlette_0_27_to_0_36",
+    "group": "new",
+    "package": "starlette",
+    "old_dir": "eval/cache/starlette-0.27.0/starlette",
+    "new_dir": "eval/cache/starlette-0.36.3/starlette",
+    "client_code": "from starlette.responses import guess_type, JSONResponse\nt = guess_type('a.txt')\nr = JSONResponse({'ok': True})\n",
+    "broken_calls": [
+      {
+        "func": "guess_type",
+        "kind": "removal",
+        "call": "guess_type('a.txt')",
+        "expected": null,
+        "evidence": "starlette/responses.py: guess_type removed in 0.36.3"
+      }
+    ],
+    "safe_calls": [
+      "JSONResponse({'ok': True})"
+    ]
+  },
+  {
+    "id": "packaging_21_3_to_23_2",
+    "group": "new",
+    "package": "packaging",
+    "old_dir": "eval/cache/packaging-21.3/packaging",
+    "new_dir": "eval/cache/packaging-23.2/packaging",
+    "client_code": "from packaging._manylinux import platform_tags\nfrom packaging.utils import canonicalize_name\nt = list(platform_tags('linux', 'x86_64'))\nn = canonicalize_name('Foo_Bar')\n",
+    "broken_calls": [
+      {
+        "func": "platform_tags",
+        "kind": "signature",
+        "call": "platform_tags('linux', 'x86_64')",
+        "expected": "platform_tags('x86_64')",
+        "evidence": "packaging/_manylinux.py: platform_tags(linux, arch) -> platform_tags(archs) in 23.2"
+      }
+    ],
+    "safe_calls": [
+      "canonicalize_name('Foo_Bar')"
+    ]
+  },
+  {
+    "id": "attrs_21_4_to_23_2",
+    "group": "new",
+    "package": "attrs",
+    "old_dir": "eval/cache/attrs-21.4.0/attr",
+    "new_dir": "eval/cache/attrs-23.2.0/attr",
+    "client_code": "from attr._compat import make_set_closure_cell\nfrom attr import attrib\nf = make_set_closure_cell()\na = attrib(default=1)\n",
+    "broken_calls": [
+      {
+        "func": "make_set_closure_cell",
+        "kind": "removal",
+        "call": "make_set_closure_cell()",
+        "expected": null,
+        "evidence": "attr/_compat.py: make_set_closure_cell removed in 23.2.0"
+      }
+    ],
+    "safe_calls": [
+      "attrib(default=1)"
+    ]
+  }
+]
